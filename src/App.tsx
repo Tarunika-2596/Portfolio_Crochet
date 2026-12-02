@@ -5,12 +5,14 @@ import { EmbroideryName } from './components/ui/EmbroideryName';
 import { IntroductionContent } from './components/ui/IntroductionContent';
 import { CinematicIntroOverlay } from './components/ui/CinematicIntroOverlay';
 import { FabricTearTransition } from './components/ui/FabricTearTransition';
-import { DoorOpenTransition } from './components/ui/DoorOpenTransition';
+import {
+  DoorOpenTransition,
+  type DoorOriginRect,
+} from './components/ui/DoorOpenTransition';
 import { PortfolioHomePage } from './components/ui/PortfolioHomePage';
 import { DoorSubPage } from './components/ui/DoorSubPages';
 import { SiteHeader, type InnerPageRoute } from './components/ui/SiteHeader';
 import { SiteFooter } from './components/ui/SiteFooter';
-import { HomeCraftScene3D } from './components/three/HomeCraftScene3D';
 import { PORTFOLIO_DATA, PORTFOLIO_DOORS } from './data/portfolio';
 import type { PortfolioDoorItem } from './types/portfolio';
 import { buildCrochetStitches } from './utils/crochetStitchBuilder';
@@ -98,8 +100,10 @@ export const App: React.FC = () => {
   const reducedMotion = useReducedMotion();
   const [activePage, setActivePage] = useState<PageRoute>('landing');
   const [tearTarget, setTearTarget] = useState<PageRoute | null>(null);
-  const [openingDoor, setOpeningDoor] = useState<PortfolioDoorItem | null>(null);
-  const innerCornerMotifsRef = useRef<HTMLDivElement | null>(null);
+  const [openingDoor, setOpeningDoor] = useState<{
+    door: PortfolioDoorItem;
+    rect: DoorOriginRect | null;
+  } | null>(null);
 
   const handleExplorePortfolio = useCallback(() => {
     setTearTarget((prev) => prev ?? 'home');
@@ -121,9 +125,12 @@ export const App: React.FC = () => {
     setTearTarget(null);
   }, []);
 
-  const handleOpenDoor = useCallback((door: PortfolioDoorItem) => {
-    setOpeningDoor((prev) => prev ?? door);
-  }, []);
+  const handleOpenDoor = useCallback(
+    (door: PortfolioDoorItem, rect?: DoorOriginRect) => {
+      setOpeningDoor((prev) => prev ?? { door, rect: rect ?? null });
+    },
+    []
+  );
 
   const handleInnerNavigate = useCallback(
     (route: InnerPageRoute) => {
@@ -143,7 +150,7 @@ export const App: React.FC = () => {
 
   const handleMidDoor = useCallback(() => {
     if (openingDoor) {
-      setActivePage(openingDoor.id);
+      setActivePage(openingDoor.door.id);
       window.scrollTo({ top: 0 });
     }
   }, [openingDoor]);
@@ -162,38 +169,33 @@ export const App: React.FC = () => {
           onExplore={handleExplorePortfolio}
         />
       ) : (
-        <>
-          <HomeCraftScene3D reducedMotion={reducedMotion} />
-          <CrochetCornerMotifs motifsRef={innerCornerMotifsRef} />
+        <div className="home-shell">
+          <SiteHeader
+            activeRoute={activePage}
+            onNavigate={handleInnerNavigate}
+            onBackToIntro={handleBackToIntro}
+          />
 
-          <div className="home-shell">
-            <SiteHeader
-              activeRoute={activePage}
-              onNavigate={handleInnerNavigate}
-              onBackToIntro={handleBackToIntro}
+          {activePage === 'home' ? (
+            <PortfolioHomePage
+              reducedMotion={reducedMotion}
+              openingDoorId={openingDoor?.door.id ?? null}
+              onOpenDoor={handleOpenDoor}
             />
-
-            {activePage === 'home' ? (
-              <PortfolioHomePage
-                reducedMotion={reducedMotion}
-                openingDoorId={openingDoor?.id ?? null}
-                onOpenDoor={handleOpenDoor}
-              />
-            ) : (
-              <DoorSubPage
-                pageId={activePage}
-                reducedMotion={reducedMotion}
-                onNavigate={handleInnerNavigate}
-              />
-            )}
-
-            <SiteFooter
-              activeRoute={activePage}
+          ) : (
+            <DoorSubPage
+              pageId={activePage}
+              reducedMotion={reducedMotion}
               onNavigate={handleInnerNavigate}
-              onBackToIntro={handleBackToIntro}
             />
-          </div>
-        </>
+          )}
+
+          <SiteFooter
+            activeRoute={activePage}
+            onNavigate={handleInnerNavigate}
+            onBackToIntro={handleBackToIntro}
+          />
+        </div>
       )}
 
       {tearTarget && (
@@ -206,7 +208,8 @@ export const App: React.FC = () => {
 
       {openingDoor && (
         <DoorOpenTransition
-          door={openingDoor}
+          door={openingDoor.door}
+          originRect={openingDoor.rect}
           reducedMotion={reducedMotion}
           onMidOpen={handleMidDoor}
           onComplete={handleDoorComplete}

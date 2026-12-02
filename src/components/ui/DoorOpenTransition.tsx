@@ -2,36 +2,52 @@ import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import type { PortfolioDoorItem } from '../../types/portfolio';
 
+export interface DoorOriginRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 interface DoorOpenTransitionProps {
   door: PortfolioDoorItem;
+  originRect: DoorOriginRect | null;
   reducedMotion: boolean;
   onMidOpen: () => void;
   onComplete: () => void;
 }
 
 /**
- * 3D-perspective swinging double-door transition:
- * Fades in the tall colored studio doorway, swings both leaves open outward to
- * reveal a winding stitched roadmap path receding into the room, swaps routes,
- * and glides forward onto the interactive journey map.
+ * Reference-matched 3D door zoom transition:
+ * Isolates the clicked door at its exact screen rect, swings the door leaf
+ * wide open to expose its glowing colored portal interior, zooms straight
+ * through the doorway until the portal color fills the viewport, swaps routes,
+ * and smoothly fades out into the destination room.
  */
 export const DoorOpenTransition: React.FC<DoorOpenTransitionProps> = ({
   door,
+  originRect,
   reducedMotion,
   onMidOpen,
   onComplete,
 }) => {
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<HTMLDivElement | null>(null);
-  const leftLeafRef = useRef<HTMLDivElement | null>(null);
-  const rightLeafRef = useRef<HTMLDivElement | null>(null);
-  const labelRef = useRef<HTMLDivElement | null>(null);
-  const roadPathRef = useRef<SVGPathElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const doorBoxRef = useRef<HTMLDivElement | null>(null);
+  const leafRef = useRef<HTMLDivElement | null>(null);
+  const glowFillRef = useRef<HTMLDivElement | null>(null);
 
   const onMidRef = useRef(onMidOpen);
   const onCompleteRef = useRef(onComplete);
   onMidRef.current = onMidOpen;
   onCompleteRef.current = onComplete;
+
+  const rect: DoorOriginRect = originRect ?? {
+    left: typeof window !== 'undefined' ? window.innerWidth / 2 - 135 : 400,
+    top: typeof window !== 'undefined' ? window.innerHeight / 2 - 230 : 150,
+    width: 270,
+    height: 460,
+  };
 
   useLayoutEffect(() => {
     if (reducedMotion) {
@@ -40,14 +56,15 @@ export const DoorOpenTransition: React.FC<DoorOpenTransitionProps> = ({
       return;
     }
 
-    const roadEl = roadPathRef.current;
-    if (roadEl) {
-      const len = roadEl.getTotalLength();
-      roadEl.style.strokeDasharray = `${len}`;
-      roadEl.style.strokeDashoffset = `${len}`;
-    }
-
     let swapped = false;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const deltaX = vw / 2 - centerX;
+    const deltaY = vh / 2 - centerY;
+    const targetScale = Math.max(vw / rect.width, vh / rect.height) * 2.6;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -56,153 +73,136 @@ export const DoorOpenTransition: React.FC<DoorOpenTransitionProps> = ({
         },
       });
 
-      gsap.set(overlayRef.current, { opacity: 0 });
-      gsap.set(frameRef.current, { scale: 0.94 });
-      gsap.set([leftLeafRef.current, rightLeafRef.current], { rotateY: 0 });
+      gsap.set(backdropRef.current, { opacity: 0 });
+      gsap.set(glowFillRef.current, { opacity: 0 });
+      gsap.set(doorBoxRef.current, { x: 0, y: 0, scale: 1 });
+      gsap.set(leafRef.current, { rotateY: 0 });
 
-      // 1. Bring tall colored studio doorway into view
-      tl.to(overlayRef.current, {
+      // 1. Fade out surrounding page & swing the door leaf wide open
+      tl.to(backdropRef.current, {
         opacity: 1,
-        duration: 0.2,
+        duration: 0.24,
         ease: 'power2.out',
       }).to(
-        frameRef.current,
+        leafRef.current,
         {
-          scale: 1,
-          duration: 0.22,
-          ease: 'power2.out',
+          rotateY: -108,
+          duration: 0.42,
+          ease: 'power2.inOut',
         },
-        '<'
+        0.04
       );
 
-      // 2. Swing both hinged doors wide open, revealing the winding road inside
+      // 2. Zoom directly into and through the glowing open doorway
       tl.to(
-        labelRef.current,
+        doorBoxRef.current,
         {
-          opacity: 0,
-          duration: 0.16,
+          x: deltaX,
+          y: deltaY,
+          scale: targetScale,
+          duration: 0.62,
+          ease: 'power3.in',
         },
-        '+=0.04'
-      )
-        .to(
-          leftLeafRef.current,
-          {
-            rotateY: -108,
-            duration: 0.65,
-            ease: 'power3.inOut',
-          },
-          '<'
-        )
-        .to(
-          rightLeafRef.current,
-          {
-            rotateY: 108,
-            duration: 0.65,
-            ease: 'power3.inOut',
-          },
-          '<'
-        );
+        0.24
+      ).to(
+        glowFillRef.current,
+        {
+          opacity: 1,
+          duration: 0.24,
+          ease: 'power2.in',
+        },
+        0.64
+      );
 
-      if (roadEl) {
-        tl.to(
-          roadEl,
-          {
-            strokeDashoffset: 0,
-            duration: 0.52,
-            ease: 'power2.out',
-          },
-          '-=0.45'
-        );
-      }
-
-      // 3. Swap page behind the open threshold and glide forward into the roadmap
+      // 3. Swap destination page cleanly behind the full-screen doorway glow
       tl.add(() => {
         if (!swapped) {
           swapped = true;
           onMidRef.current();
         }
-      }, '-=0.25')
-        .to(
-          frameRef.current,
-          {
-            scale: 1.54,
-            duration: 0.48,
-            ease: 'power2.in',
-          },
-          '-=0.18'
-        )
-        .to(
-          overlayRef.current,
-          {
-            opacity: 0,
-            duration: 0.34,
-            ease: 'power2.inOut',
-          },
-          '-=0.28'
-        );
+      });
+
+      // 4. Dissolve the portal glow smoothly to reveal the destination room
+      tl.set([backdropRef.current, doorBoxRef.current], { opacity: 0 }).to(
+        glowFillRef.current,
+        {
+          opacity: 0,
+          duration: 0.44,
+          ease: 'power2.out',
+        },
+        '+=0.04'
+      );
     }, overlayRef);
 
     return () => {
       ctx.revert();
     };
-  }, [reducedMotion, door.id]);
+  }, [reducedMotion, door.id, rect.left, rect.top, rect.width, rect.height]);
 
   return (
     <div
       ref={overlayRef}
-      className={`door-portal-overlay door-portal-${door.accent}`}
+      className={`door-zoom-overlay door-accent-${door.accent}`}
       aria-hidden="true"
     >
-      <div ref={frameRef} className="door-portal-frame">
-        {/* Winding stitched roadmap preview visible inside the opened doorway */}
-        <svg
-          className="door-portal-road-svg"
-          viewBox="0 0 200 300"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <path
-            d="M 100 296 C 145 250, 55 205, 102 155 C 145 108, 70 72, 100 32"
-            fill="none"
-            stroke="#E5D1B6"
-            strokeWidth="16"
-            strokeLinecap="round"
-            opacity="0.55"
-          />
-          <path
-            ref={roadPathRef}
-            d="M 100 296 C 145 250, 55 205, 102 155 C 145 108, 70 72, 100 32"
-            fill="none"
-            stroke="#B85A40"
-            strokeWidth="3.2"
-            strokeDasharray="6 5"
-            strokeLinecap="round"
-          />
-          <circle cx="102" cy="155" r="5.5" fill="#7E947B" />
-          <circle cx="88" cy="96" r="4.8" fill="#C78B83" />
-          <circle cx="100" cy="36" r="4.2" fill="#B85A40" />
-        </svg>
+      {/* Cream studio backdrop fading out other elements */}
+      <div ref={backdropRef} className="door-zoom-backdrop" />
 
-        <div ref={leftLeafRef} className="door-portal-leaf door-portal-left">
-          <div className="door-portal-panel" />
-          <div className="door-portal-lower-panel" />
+      {/* Exact clone of the clicked door positioned at its screen rect */}
+      <div
+        ref={doorBoxRef}
+        className="door-zoom-clone"
+        style={{
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+        }}
+      >
+        {/* Glowing colored portal inside the open doorway */}
+        <div className="door-zoom-portal-void" />
+
+        {/* Swinging door leaf */}
+        <div ref={leafRef} className="door-leaf door-zoom-leaf">
           <span className="door-hinge door-hinge-top" />
           <span className="door-hinge door-hinge-bottom" />
-          <span className="door-portal-knob door-portal-knob-left" />
-        </div>
 
-        <div ref={rightLeafRef} className="door-portal-leaf door-portal-right">
-          <div className="door-portal-panel" />
-          <div className="door-portal-lower-panel" />
-          <span className="door-hinge door-hinge-top door-hinge-right" />
-          <span className="door-hinge door-hinge-bottom door-hinge-right" />
-          <span className="door-portal-knob door-portal-knob-right" />
-        </div>
+          <span className="door-arch-panel">
+            <span className="door-number">{door.number}</span>
+            <svg
+              className="door-motif-icon"
+              width="34"
+              height="34"
+              viewBox="0 0 32 32"
+              fill="none"
+            >
+              <circle
+                cx="16"
+                cy="16"
+                r="11"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+              />
+              <circle cx="16" cy="16" r="4.2" fill="currentColor" opacity="0.88" />
+            </svg>
+            <span className="door-title">{door.title}</span>
+            <span className="door-subtitle">{door.subtitle}</span>
+          </span>
 
-        <div ref={labelRef} className="door-portal-plaque">
-          <span className="door-portal-num">{door.number}</span>
-          <span className="door-portal-title">{door.title}</span>
+          <span className="door-lower-panel">
+            <span className="door-cta-hint">Open Door</span>
+          </span>
+
+          <span className="door-lockplate">
+            <span className="door-knob" />
+            <span className="door-keyhole" />
+          </span>
         </div>
       </div>
+
+      {/* Full-screen doorway glow wash that dissolves into the new page */}
+      <div ref={glowFillRef} className="door-zoom-glow-fill" />
     </div>
   );
 };

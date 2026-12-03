@@ -1,20 +1,22 @@
 import React from 'react';
 import { PORTFOLIO_DATA, PORTFOLIO_DOORS } from '../../data/portfolio';
-import type { DoorPageId } from '../../types/portfolio';
+import type { DoorPageId, PortfolioDoorItem } from '../../types/portfolio';
 
-export type InnerPageRoute = 'home' | DoorPageId;
+export type InnerPageRoute = 'home' | DoorPageId | 'contact';
 
 interface SiteHeaderProps {
   activeRoute: InnerPageRoute;
+  doors?: PortfolioDoorItem[];
   onNavigate: (route: InnerPageRoute) => void;
   onBackToIntro: () => void;
 }
 
 /**
- * Shared stitched-linen header across the Home page and the 3 Door sub-pages.
+ * Shared stitched-linen header across the Home page and inner pages.
  */
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   activeRoute,
+  doors = PORTFOLIO_DOORS,
   onNavigate,
   onBackToIntro,
 }) => {
@@ -62,7 +64,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Home
           </button>
-          {PORTFOLIO_DOORS.map((door) => (
+          {doors.map((door) => (
             <button
               key={door.id}
               type="button"
@@ -74,6 +76,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               {door.title}
             </button>
           ))}
+          <button
+            type="button"
+            className={`home-nav-link ${
+              activeRoute === 'contact' ? 'is-active' : ''
+            }`}
+            onClick={() => onNavigate('contact')}
+          >
+            Contact
+          </button>
         </nav>
 
         <button

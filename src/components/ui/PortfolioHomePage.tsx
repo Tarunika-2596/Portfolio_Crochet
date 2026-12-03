@@ -1,36 +1,36 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { PORTFOLIO_DATA, PORTFOLIO_DOORS } from '../../data/portfolio';
-import type { DoorPageId, PortfolioDoorItem } from '../../types/portfolio';
+import type {
+  DoorPageId,
+  PortfolioDoorItem,
+  PortfolioProfile,
+} from '../../types/portfolio';
 import type { DoorOriginRect } from './DoorOpenTransition';
+import type { InnerPageRoute } from './SiteHeader';
 
 interface PortfolioHomePageProps {
+  profile: PortfolioProfile;
+  doors: PortfolioDoorItem[];
   reducedMotion: boolean;
   openingDoorId: DoorPageId | null;
   onOpenDoor: (door: PortfolioDoorItem, originRect?: DoorOriginRect) => void;
+  onNavigate: (route: InnerPageRoute) => void;
 }
 
 /**
  * Second Page (Home):
- * Displays clean, simple personal details (featuring an organic glowing
- * blob portrait frame with live photo preview support) and 3 tall doors.
+ * Displays personal details featuring the primary portrait inside the organic
+ * glowing blob frame and 4 tall doors (Projects, Achievements, Internships, Certifications).
  */
 export const PortfolioHomePage: React.FC<PortfolioHomePageProps> = ({
+  profile,
+  doors,
   reducedMotion,
   openingDoorId,
   onOpenDoor,
+  onNavigate,
 }) => {
   const pageRef = useRef<HTMLDivElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [previewUrl]);
 
   useLayoutEffect(() => {
     if (reducedMotion || !pageRef.current) return;
@@ -51,92 +51,45 @@ export const PortfolioHomePage: React.FC<PortfolioHomePageProps> = ({
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-    setPreviewUrl(URL.createObjectURL(file));
-  };
-
-  const activePhotoSrc = previewUrl ?? PORTFOLIO_DATA.profileImageUrl;
+  const portraitSrc = profile.profileImageUrl;
 
   return (
     <main ref={pageRef} className="home-main">
-      {/* Simple About Me Details with Organic Blob Portrait */}
+      {/* Personal Details with Primary Organic Blob Portrait */}
       <section id="about" className="home-about-card home-reveal">
         <div className="blob-portrait-wrap">
-          {/* Soft ambient textile glow behind the blob */}
           <div className="blob-portrait-glow" aria-hidden="true" />
-
-          {/* Outer offset stitched outline ring */}
           <div className="blob-portrait-ring" aria-hidden="true" />
 
-          {/* Main filled organic blob container */}
           <div className="blob-portrait-shape">
-            {activePhotoSrc ? (
+            {portraitSrc ? (
               <img
                 className="blob-portrait-img"
-                src={activePhotoSrc}
-                alt={PORTFOLIO_DATA.name}
+                src={portraitSrc}
+                alt={profile.name}
               />
             ) : (
               <div
                 className="blob-portrait-placeholder"
                 role="img"
-                aria-label={`Portrait placeholder for ${PORTFOLIO_DATA.name}`}
+                aria-label={`Portrait placeholder for ${profile.name}`}
               >
-                {/* Clean minimal silhouette + monogram */}
-                <svg
-                  className="blob-silhouette-svg"
-                  viewBox="0 0 120 120"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="60"
-                    cy="42"
-                    r="20"
-                    fill="rgba(255, 248, 240, 0.34)"
-                  />
-                  <path
-                    d="M 24 108 C 24 82, 40 70, 60 70 C 80 70, 96 82, 96 108"
-                    fill="rgba(255, 248, 240, 0.28)"
-                  />
-                </svg>
                 <span className="blob-placeholder-initials">
-                  {PORTFOLIO_DATA.profileInitials}
+                  {profile.profileInitials}
                 </span>
               </div>
             )}
           </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={handlePhotoSelect}
-          />
-          <button
-            type="button"
-            className="blob-upload-pill"
-            onClick={() => fileInputRef.current?.click()}
-            title="Preview your photo here (or set profileImageUrl in src/data/portfolio.ts)"
-          >
-            {activePhotoSrc ? 'Change Photo' : 'Add Photo'}
-          </button>
         </div>
 
         <div className="home-about-copy">
           <p className="home-eyebrow">Hello, I&apos;m</p>
-          <h1 className="home-heading">{PORTFOLIO_DATA.name}</h1>
+          <h1 className="home-heading">{profile.name}</h1>
 
           <div className="home-role-line">
             <span className="home-role-prefix">And I&apos;m a</span>
             <div className="home-badges">
-              {PORTFOLIO_DATA.titles.map((title) => (
+              {profile.titles.map((title) => (
                 <span key={title} className="title-badge">
                   {title}
                 </span>
@@ -144,12 +97,21 @@ export const PortfolioHomePage: React.FC<PortfolioHomePageProps> = ({
             </div>
           </div>
 
-          <p className="home-bio">{PORTFOLIO_DATA.introduction}</p>
-          <p className="home-tagline">&ldquo;{PORTFOLIO_DATA.tagline}&rdquo;</p>
+          <p className="home-bio">{profile.introduction}</p>
+          <p className="home-tagline">&ldquo;{profile.tagline}&rdquo;</p>
+
+          <button
+            type="button"
+            className="home-contact-cta"
+            onClick={() => onNavigate('contact')}
+          >
+            <span>Get in Touch</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
         </div>
       </section>
 
-      {/* 3 Tall Realistic Doors leading to Craft, Projects & Connect pages */}
+      {/* 4 Tall Realistic Doors leading to Projects, Achievements, Internships & Certifications */}
       <section className="home-section home-reveal" aria-label="Portfolio Doors">
         <div className="home-section-head">
           <span className="home-section-kicker">Step Inside</span>
@@ -176,14 +138,15 @@ export const PortfolioHomePage: React.FC<PortfolioHomePageProps> = ({
         </div>
 
         <div className="doors-grid">
-          {PORTFOLIO_DOORS.map((door) => {
+          {doors.map((door) => {
             const isOpening = openingDoorId === door.id;
             return (
               <button
                 key={door.id}
                 type="button"
-                className={`door-card door-accent-${door.accent} ${isOpening ? 'is-opening' : ''
-                  }`}
+                className={`door-card door-accent-${door.accent} ${
+                  isOpening ? 'is-opening' : ''
+                }`}
                 onClick={(e) =>
                   onOpenDoor(door, e.currentTarget.getBoundingClientRect())
                 }

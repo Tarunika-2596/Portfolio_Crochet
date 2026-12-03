@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FabricBackground } from './components/ui/FabricBackground';
 import { CrochetCornerMotifs } from './components/ui/CrochetCornerMotifs';
 import { EmbroideryName } from './components/ui/EmbroideryName';
@@ -11,22 +11,75 @@ import {
 } from './components/ui/DoorOpenTransition';
 import { PortfolioHomePage } from './components/ui/PortfolioHomePage';
 import { DoorSubPage } from './components/ui/DoorSubPages';
+import { ContactPage } from './components/ui/ContactPage';
 import { SiteHeader, type InnerPageRoute } from './components/ui/SiteHeader';
 import { SiteFooter } from './components/ui/SiteFooter';
-import { PORTFOLIO_DATA, PORTFOLIO_DOORS } from './data/portfolio';
-import type { PortfolioDoorItem } from './types/portfolio';
+import {
+  DOOR_JOURNEYS,
+  PORTFOLIO_DATA,
+  PORTFOLIO_DOORS,
+} from './data/portfolio';
+import {
+  fetchJourneyRoom,
+  fetchPortfolio,
+  type PortfolioApiPayload,
+} from './services/api';
+import type {
+  DoorPageId,
+  PortfolioDoorItem,
+  PortfolioProfile,
+} from './types/portfolio';
 import { buildCrochetStitches } from './utils/crochetStitchBuilder';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useCrochetTimeline } from './hooks/useCrochetTimeline';
 
 type PageRoute = 'landing' | InnerPageRoute;
 
+const ROUTE_PATHS: Record<PageRoute, string> = {
+  landing: '/',
+  home: '/home',
+  projects: '/projects',
+  achievements: '/achievements',
+  internships: '/internships',
+  certifications: '/certifications',
+  contact: '/contact',
+};
+
+const ROUTE_TITLES: Record<PageRoute, string> = {
+  landing: 'Tarunika.B — Handcrafted 3D Crochet Portfolio',
+  home: 'Tarunika.B — Portfolio Home',
+  projects: 'Tarunika.B — Projects',
+  achievements: 'Tarunika.B — Achievements',
+  internships: 'Tarunika.B — Internships',
+  certifications: 'Tarunika.B — Certifications',
+  contact: 'Tarunika.B — Contact',
+};
+
+function getRouteFromPath(pathname: string): PageRoute {
+  const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const match = (Object.entries(ROUTE_PATHS) as [PageRoute, string][]).find(
+    ([, path]) => path === clean
+  );
+  return match ? match[0] : 'landing';
+}
+
+function isDoorRoute(route: PageRoute): route is DoorPageId {
+  return (
+    route === 'projects' ||
+    route === 'achievements' ||
+    route === 'internships' ||
+    route === 'certifications'
+  );
+}
+
 interface LandingViewProps {
+  profile: PortfolioProfile;
   reducedMotion: boolean;
   onExplore: () => void;
 }
 
 const LandingView: React.FC<LandingViewProps> = ({
+  profile,
   reducedMotion,
   onExplore,
 }) => {
@@ -62,7 +115,7 @@ const LandingView: React.FC<LandingViewProps> = ({
       <main className="landing-stage">
         <div className="landing-inner">
           <EmbroideryName
-            name={PORTFOLIO_DATA.stitchedName}
+            name={profile.stitchedName}
             stitches={stitches}
             stitchMeshRefs={stitchMeshRefs}
             hookGroupRef={hookGroupRef}
@@ -78,7 +131,7 @@ const LandingView: React.FC<LandingViewProps> = ({
             onSceneReady={handleSceneReady}
           />
           <IntroductionContent
-            profile={PORTFOLIO_DATA}
+            profile={profile}
             introRefs={introRefs}
             onExplore={onExplore}
           />
@@ -98,12 +151,110 @@ const LandingView: React.FC<LandingViewProps> = ({
 
 export const App: React.FC = () => {
   const reducedMotion = useReducedMotion();
-  const [activePage, setActivePage] = useState<PageRoute>('landing');
+  const [activePage, setActivePage] = useState<PageRoute>(() =>
+    typeof window !== 'undefined'
+      ? getRouteFromPath(window.location.pathname)
+      : 'landing'
+  );
   const [tearTarget, setTearTarget] = useState<PageRoute | null>(null);
   const [openingDoor, setOpeningDoor] = useState<{
     door: PortfolioDoorItem;
     rect: DoorOriginRect | null;
   } | null>(null);
+
+  const [portfolio, setPortfolio] = useState<PortfolioApiPayload>(() => ({
+    profile: PORTFOLIO_DATA,
+    doors: PORTFOLIO_DOORS,
+    journeys: DOOR_JOURNEYS,
+  }));
+  const [backendConnected, setBackendConnected] = useState(false);
+
+  const applyRoute = useCallback((nextRoute: PageRoute, pushHistory = true) => {
+    setActivePage(nextRoute);
+    if (typeof window !== 'undefined') {
+      const targetPath = ROUTE_PATHS[nextRoute];
+      if (pushHistory && window.location.pathname !== targetPath) {
+        window.history.pushState({ route: nextRoute }, '', targetPath);
+      }
+      document.title = ROUTE_TITLES[nextRoute];
+      window.scrollTo({ top: 0 });
+    }
+  }, []);
+
+  // Keep Browser Back/Forward synchronized with React route state
+  useEffect(() => {
+    document.title = ROUTE_TITLES[activePage];
+    const onPopState = () => {
+      const next = getRouteFromPath(window.location.pathname);
+      setTearTarget(null);
+      setOpeningDoor(null);
+      applyRoute(next, false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [activePage, applyRoute]);
+
+  // Trigger matching API call whenever user moves between pages / doors
+  useEffect(() => {
+    let cancelled = false;
+
+    if (isDoorRoute(activePage)) {
+      fetchJourneyRoom(activePage)
+        .then((journey) => {
+          if (cancelled || !journey) return;
+          setPortfolio((prev) => ({
+            ...prev,
+            journeys: {
+              ...prev.journeys,
+              [activePage]: journey,
+            },
+          }));
+          setBackendConnected(true);
+        })
+        .catch(() => {
+          if (!cancelled) setBackendConnected(false);
+        });
+    } else {
+      fetchPortfolio()
+        .then((data) => {
+          if (cancelled) return;
+          const hasValidDoors =
+            Boolean(data.journeys?.internships) &&
+            Boolean(data.journeys?.certifications) &&
+            Array.isArray(data.doors) &&
+            data.doors.length === 4;
+          if (hasValidDoors) {
+            setPortfolio(data);
+          }
+          setBackendConnected(true);
+        })
+        .catch(() => {
+          if (!cancelled) setBackendConnected(false);
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage]);
+
+  const handleStopImageUpdated = useCallback(
+    (pageId: DoorPageId, stopId: string, imageUrl: string) => {
+      setPortfolio((prev) => ({
+        ...prev,
+        journeys: {
+          ...prev.journeys,
+          [pageId]: {
+            ...prev.journeys[pageId],
+            stops: prev.journeys[pageId].stops.map((stop) =>
+              stop.id === stopId ? { ...stop, imageUrl } : stop
+            ),
+          },
+        },
+      }));
+    },
+    []
+  );
 
   const handleExplorePortfolio = useCallback(() => {
     setTearTarget((prev) => prev ?? 'home');
@@ -114,12 +265,9 @@ export const App: React.FC = () => {
   }, []);
 
   const handleMidTear = useCallback(() => {
-    setActivePage((current) => {
-      const next = tearTarget ?? (current === 'landing' ? 'home' : 'landing');
-      return next;
-    });
-    window.scrollTo({ top: 0 });
-  }, [tearTarget]);
+    const next = tearTarget ?? (activePage === 'landing' ? 'home' : 'landing');
+    applyRoute(next, true);
+  }, [activePage, applyRoute, tearTarget]);
 
   const handleTearComplete = useCallback(() => {
     setTearTarget(null);
@@ -135,25 +283,23 @@ export const App: React.FC = () => {
   const handleInnerNavigate = useCallback(
     (route: InnerPageRoute) => {
       if (route === activePage) return;
-      if (route === 'home') {
-        setActivePage('home');
-        window.scrollTo({ top: 0 });
+      if (route === 'home' || route === 'contact') {
+        applyRoute(route, true);
         return;
       }
-      const matched = PORTFOLIO_DOORS.find((d) => d.id === route);
+      const matched = portfolio.doors.find((d) => d.id === route);
       if (matched) {
         handleOpenDoor(matched);
       }
     },
-    [activePage, handleOpenDoor]
+    [activePage, applyRoute, handleOpenDoor, portfolio.doors]
   );
 
   const handleMidDoor = useCallback(() => {
     if (openingDoor) {
-      setActivePage(openingDoor.door.id);
-      window.scrollTo({ top: 0 });
+      applyRoute(openingDoor.door.id, true);
     }
-  }, [openingDoor]);
+  }, [applyRoute, openingDoor]);
 
   const handleDoorComplete = useCallback(() => {
     setOpeningDoor(null);
@@ -165,6 +311,7 @@ export const App: React.FC = () => {
 
       {activePage === 'landing' ? (
         <LandingView
+          profile={portfolio.profile}
           reducedMotion={reducedMotion}
           onExplore={handleExplorePortfolio}
         />
@@ -172,19 +319,32 @@ export const App: React.FC = () => {
         <div className="home-shell">
           <SiteHeader
             activeRoute={activePage}
+            doors={portfolio.doors}
             onNavigate={handleInnerNavigate}
             onBackToIntro={handleBackToIntro}
           />
 
           {activePage === 'home' ? (
             <PortfolioHomePage
+              profile={portfolio.profile}
+              doors={portfolio.doors}
               reducedMotion={reducedMotion}
               openingDoorId={openingDoor?.door.id ?? null}
               onOpenDoor={handleOpenDoor}
+              onNavigate={handleInnerNavigate}
+            />
+          ) : activePage === 'contact' ? (
+            <ContactPage
+              backendConnected={backendConnected}
+              reducedMotion={reducedMotion}
+              onNavigate={handleInnerNavigate}
             />
           ) : (
             <DoorSubPage
               pageId={activePage}
+              journey={portfolio.journeys[activePage]}
+              backendConnected={backendConnected}
+              onStopImageUpdated={handleStopImageUpdated}
               reducedMotion={reducedMotion}
               onNavigate={handleInnerNavigate}
             />
@@ -192,6 +352,7 @@ export const App: React.FC = () => {
 
           <SiteFooter
             activeRoute={activePage}
+            doors={portfolio.doors}
             onNavigate={handleInnerNavigate}
             onBackToIntro={handleBackToIntro}
           />

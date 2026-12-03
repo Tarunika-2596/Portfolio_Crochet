@@ -1,18 +1,21 @@
 import React from 'react';
 import { PORTFOLIO_DATA, PORTFOLIO_DOORS } from '../../data/portfolio';
+import type { PortfolioDoorItem } from '../../types/portfolio';
 import type { InnerPageRoute } from './SiteHeader';
 
 interface SiteFooterProps {
   activeRoute: InnerPageRoute;
+  doors?: PortfolioDoorItem[];
   onNavigate: (route: InnerPageRoute) => void;
   onBackToIntro: () => void;
 }
 
 /**
- * Shared stitched-linen footer displayed across the Home page and all 3 Door pages.
+ * Shared stitched-linen footer displayed across the Home page and inner pages.
  */
 export const SiteFooter: React.FC<SiteFooterProps> = ({
   activeRoute,
+  doors = PORTFOLIO_DOORS,
   onNavigate,
   onBackToIntro,
 }) => {
@@ -38,7 +41,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
           >
             Home
           </button>
-          {PORTFOLIO_DOORS.map((door) => (
+          {doors.map((door) => (
             <button
               key={door.id}
               type="button"
@@ -50,6 +53,15 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
               {door.title}
             </button>
           ))}
+          <button
+            type="button"
+            className={`footer-link-btn ${
+              activeRoute === 'contact' ? 'is-active' : ''
+            }`}
+            onClick={() => onNavigate('contact')}
+          >
+            Contact
+          </button>
           <button
             type="button"
             className="footer-link-btn"

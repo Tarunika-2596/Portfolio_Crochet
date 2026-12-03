@@ -1,13 +1,35 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { DOOR_JOURNEYS } from '../../data/portfolio';
-import type { DoorPageId } from '../../types/portfolio';
+import { uploadStopImage } from '../../services/api';
+import type {
+  DoorJourneyConfig,
+  DoorPageId,
+  JourneyStopItem,
+} from '../../types/portfolio';
 import type { InnerPageRoute } from './SiteHeader';
 
 interface DoorSubPageProps {
   pageId: DoorPageId;
+  journey: DoorJourneyConfig;
+  backendConnected: boolean;
+  onStopImageUpdated: (pageId: DoorPageId, stopId: string, imageUrl: string) => void;
   reducedMotion: boolean;
   onNavigate: (route: InnerPageRoute) => void;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Could not read selected image.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Could not read selected image.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 /**
@@ -55,22 +77,67 @@ function buildZigzagPolygon(): string {
  */
 export const DoorSubPage: React.FC<DoorSubPageProps> = ({
   pageId,
+  journey,
+  backendConnected,
+  onStopImageUpdated,
   reducedMotion,
   onNavigate,
 }) => {
-  const journey = DOOR_JOURNEYS[pageId];
   const pageRef = useRef<HTMLDivElement | null>(null);
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
   const swatchCardRef = useRef<HTMLDivElement | null>(null);
+  const internUploadRef = useRef<HTMLInputElement | null>(null);
+  const [internUploadStopId, setInternUploadStopId] = useState<string | null>(null);
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  // Per-item working photo upload state (Internships)
+  const [isUploadingCertImage, setIsUploadingCertImage] = useState(false);
+  const [certUploadFeedback, setCertUploadFeedback] = useState<string | null>(null);
+
+  const [zoomedCertStop, setZoomedCertStop] = useState<JourneyStopItem | null>(null);
 
   const zigzagClip = useMemo(() => buildZigzagPolygon(), []);
 
   useEffect(() => {
     setSelectedIndex(null);
+    setCertUploadFeedback(null);
+    setZoomedCertStop(null);
   }, [pageId]);
+
+  useEffect(() => {
+    setCertUploadFeedback(null);
+  }, [selectedIndex]);
+
+  const handleInspectorCertUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    stopId: string
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setCertUploadFeedback(null);
+
+    if (!backendConnected) {
+      setCertUploadFeedback('Backend offline — run npm run dev to upload certificates.');
+      return;
+    }
+
+    setIsUploadingCertImage(true);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const savedUrl = await uploadStopImage(pageId, stopId, dataUrl);
+      onStopImageUpdated(pageId, stopId, savedUrl);
+      setCertUploadFeedback('Certificate image saved!');
+    } catch (err) {
+      setCertUploadFeedback(
+        err instanceof Error ? err.message : 'Upload failed.'
+      );
+    } finally {
+      setIsUploadingCertImage(false);
+    }
+  };
 
   // Subtle 3D tilt parallax on the floating gallery stage
   useEffect(() => {
@@ -89,17 +156,18 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
     return () => window.removeEventListener('pointermove', handleMove);
   }, [reducedMotion, selectedIndex]);
 
-  // Keyboard support inside spotlight inspector
+  // Keyboard support inside spotlight inspector and certificate lightbox
   useEffect(() => {
-    if (selectedIndex === null) return;
+    if (selectedIndex === null && zoomedCertStop === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedIndex(null);
-      } else if (e.key === 'ArrowRight') {
+        setZoomedCertStop(null);
+      } else if (e.key === 'ArrowRight' && selectedIndex !== null) {
         setSelectedIndex((prev) =>
           prev === null ? 0 : Math.min(journey.stops.length - 1, prev + 1)
         );
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && selectedIndex !== null) {
         setSelectedIndex((prev) =>
           prev === null ? 0 : Math.max(0, prev - 1)
         );
@@ -107,7 +175,7 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedIndex, journey.stops.length]);
+  }, [selectedIndex, zoomedCertStop, journey.stops.length]);
 
   // Initial room entrance animation
   useLayoutEffect(() => {
@@ -198,7 +266,13 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
 
         <span className="avatar-reactive-pill">
           <span className="cinema-pulse-dot" aria-hidden="true" />
-          <span>Click any floating frame to inspect details</span>
+          <span>
+            {pageId === 'internships'
+              ? 'Internship experience & campus photo'
+              : pageId === 'certifications'
+                ? 'Verified certifications & credentials'
+                : 'Click any floating frame to inspect details'}
+          </span>
         </span>
       </div>
 
@@ -209,64 +283,233 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
         <p className="home-bio">{journey.intro}</p>
       </section>
 
-      {/* 3D Floating Studio Gallery Grid */}
-      <section
-        ref={galleryRef}
-        className={`gallery-3d-stage ${selectedStop ? 'is-blurred' : ''}`}
-        aria-label={journey.heading}
-      >
-        <div className="gallery-3d-grid">
-          {journey.stops.map((stop, idx) => (
-            <button
-              key={stop.id}
-              type="button"
-              className={`studio-display-frame gallery-reveal float-slot-${
-                idx % 4
-              }`}
-              onClick={() => setSelectedIndex(idx)}
-            >
-              {/* Wooden / woven studio frame rim with retro stitched dials */}
-              <div className="display-frame-bezel">
-                <div className="display-screen-area">
-                  <div className="display-screen-chrome" aria-hidden="true">
-                    <span className="chrome-dot" />
-                    <span className="chrome-dot" />
-                    <span className="chrome-dot" />
+      {/* Dedicated Editorial View for Internships (NO TV/Dial Frames) */}
+      {pageId === 'internships' ? (
+        <section
+          className="internships-showcase"
+          aria-label={journey.heading}
+        >
+          <input
+            ref={internUploadRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => {
+              if (internUploadStopId) {
+                void handleInspectorCertUpload(e, internUploadStopId);
+              }
+            }}
+          />
+
+          {journey.stops.map((stop) => {
+            const hasPhoto = Boolean(stop.imageUrl);
+            return (
+              <article
+                key={stop.id}
+                className={`internship-editorial-card gallery-reveal ${
+                  hasPhoto ? 'has-photo' : ''
+                }`}
+              >
+                {hasPhoto && stop.imageUrl && (
+                  <div className="internship-photo-col">
+                    <div className="internship-photo-frame">
+                      <img
+                        src={stop.imageUrl}
+                        alt={stop.title}
+                        className="internship-photo-img"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="internship-photo-btn"
+                      disabled={isUploadingCertImage && internUploadStopId === stop.id}
+                      onClick={() => {
+                        setInternUploadStopId(stop.id);
+                        internUploadRef.current?.click();
+                      }}
+                    >
+                      {isUploadingCertImage && internUploadStopId === stop.id
+                        ? 'Saving Photo...'
+                        : 'Update Working Photo'}
+                    </button>
+                    {certUploadFeedback && internUploadStopId === stop.id && (
+                      <span className="cert-upload-status" role="status">
+                        {certUploadFeedback}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="internship-copy-col">
+                  <div className="internship-meta-top">
+                    <span className="internship-step-badge">{stop.step}</span>
+                    <span className="display-kicker">{stop.kind}</span>
                   </div>
 
-                  <span className="display-kicker">{stop.kind}</span>
-                  <h2 className="display-title">{stop.title}</h2>
-                  <p className="display-mini-desc">{stop.summary}</p>
+                  <h2 className="internship-title">{stop.title}</h2>
+                  <p className="internship-summary">{stop.summary}</p>
+                  <p className="internship-details">{stop.details}</p>
 
-                  <div className="display-mini-pills">
-                    {stop.tags.slice(0, 2).map((tag) => (
+                  <div className="internship-tags">
+                    {stop.tags.map((tag) => (
                       <span key={tag} className="display-mini-pill">
                         {tag}
                       </span>
                     ))}
                   </div>
                 </div>
+              </article>
+            );
+          })}
+        </section>
+      ) : pageId === 'certifications' ? (
+        /* Individual Certificate Cards Grid (NO TV/Dial Frames, No Upload Option) */
+        <section
+          className="cert-cards-grid"
+          aria-label={journey.heading}
+        >
+          {journey.stops.map((stop) => (
+            <article key={stop.id} className="cert-single-card gallery-reveal">
+              {stop.imageUrl && (
+                <div className="cert-card-media">
+                  <button
+                    type="button"
+                    className="cert-photo-zoom-btn"
+                    onClick={() => setZoomedCertStop(stop)}
+                    title="View full certificate photo"
+                  >
+                    <img
+                      src={stop.imageUrl}
+                      alt={stop.title}
+                      className="cert-card-img"
+                    />
+                  </button>
+                </div>
+              )}
 
-                {/* Decorative craft dials on the right edge of the frame */}
-                <div className="display-side-dials" aria-hidden="true">
-                  <span className="display-step-num">{stop.step}</span>
-                  <span className="display-dial" />
-                  <span className="display-dial" />
-                  <div className="display-vents">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
+              <div className="cert-card-body">
+                <div className="internship-meta-top">
+                  <span className="internship-step-badge">{stop.step}</span>
+                  <span className="display-kicker">{stop.kind}</span>
+                </div>
+
+                <h2 className="cert-card-title">{stop.title}</h2>
+                <p className="cert-card-summary">{stop.summary}</p>
+                <p className="internship-details">{stop.details}</p>
+
+                <div className="internship-tags">
+                  {stop.tags.map((tag) => (
+                    <span key={tag} className="display-mini-pill">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
-
-              <span className="display-hover-cue">Click to inspect &rarr;</span>
-            </button>
+            </article>
           ))}
-        </div>
-      </section>
+        </section>
+      ) : (
+        /* 3D Floating Studio Gallery Grid (Projects & Achievements) */
+        <section
+          ref={galleryRef}
+          className={`gallery-3d-stage ${selectedStop ? 'is-blurred' : ''}`}
+          aria-label={journey.heading}
+        >
+          <div className="gallery-3d-grid">
+            {journey.stops.map((stop, idx) => (
+              <button
+                key={stop.id}
+                type="button"
+                className={`studio-display-frame gallery-reveal float-slot-${
+                  idx % 4
+                }`}
+                onClick={() => setSelectedIndex(idx)}
+              >
+                {/* Wooden / woven studio frame rim with retro stitched dials */}
+                <div className="display-frame-bezel">
+                  <div className="display-screen-area">
+                    <div className="display-screen-chrome" aria-hidden="true">
+                      <span className="chrome-dot" />
+                      <span className="chrome-dot" />
+                      <span className="chrome-dot" />
+                    </div>
 
-      {/* Spotlight Focus + Zigzag Swatch Card Overlay (Reference-Matched) */}
+                    <span className="display-kicker">{stop.kind}</span>
+                    <h2 className="display-title">{stop.title}</h2>
+                    {stop.imageUrl ? (
+                      <div className="display-cert-thumb">
+                        <img src={stop.imageUrl} alt={stop.title} />
+                      </div>
+                    ) : (
+                      <p className="display-mini-desc">{stop.summary}</p>
+                    )}
+
+                    <div className="display-mini-pills">
+                      {stop.tags.slice(0, 2).map((tag) => (
+                        <span key={tag} className="display-mini-pill">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Decorative craft dials on the right edge of the frame */}
+                  <div className="display-side-dials" aria-hidden="true">
+                    <span className="display-step-num">{stop.step}</span>
+                    <span className="display-dial" />
+                    <span className="display-dial" />
+                    <div className="display-vents">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  </div>
+                </div>
+
+                <span className="display-hover-cue">Click to inspect &rarr;</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Clean Certificate Photo Lightbox (when clicking an uploaded cert image) */}
+      {zoomedCertStop && zoomedCertStop.imageUrl && (
+        <div
+          className="cert-lightbox-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedCertStop.title}
+          onClick={() => setZoomedCertStop(null)}
+        >
+          <div
+            className="cert-lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cert-lightbox-top">
+              <div>
+                <span className="display-kicker">{zoomedCertStop.kind}</span>
+                <h2 className="cert-lightbox-title">{zoomedCertStop.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="zigzag-close-btn"
+                onClick={() => setZoomedCertStop(null)}
+                aria-label="Close certificate preview"
+              >
+                &times;
+              </button>
+            </div>
+            <img
+              src={zoomedCertStop.imageUrl}
+              alt={zoomedCertStop.title}
+              className="cert-lightbox-img"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Spotlight Focus + Zigzag Swatch Card Overlay (Projects & Achievements) */}
       {selectedStop && selectedIndex !== null && (
         <div
           ref={inspectorRef}
@@ -304,22 +547,32 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
                       <span className="chrome-dot" />
                     </div>
 
-                    <div className="spotlight-screen-card">
-                      <h3 className="spotlight-screen-title">
-                        {selectedStop.title}
-                      </h3>
-                      <p className="spotlight-screen-sub">
-                        {journey.kicker} &bull; Stop {selectedStop.step}
-                      </p>
-
-                      <div className="spotlight-screen-btns">
-                        {selectedStop.tags.slice(0, 2).map((tag) => (
-                          <span key={tag} className="spotlight-screen-btn">
-                            {tag}
-                          </span>
-                        ))}
+                    {selectedStop.imageUrl ? (
+                      <div className="spotlight-cert-stage">
+                        <img
+                          className="spotlight-cert-img"
+                          src={selectedStop.imageUrl}
+                          alt={selectedStop.title}
+                        />
                       </div>
-                    </div>
+                    ) : (
+                      <div className="spotlight-screen-card">
+                        <h3 className="spotlight-screen-title">
+                          {selectedStop.title}
+                        </h3>
+                        <p className="spotlight-screen-sub">
+                          {journey.kicker} &bull; Stop {selectedStop.step}
+                        </p>
+
+                        <div className="spotlight-screen-btns">
+                          {selectedStop.tags.slice(0, 2).map((tag) => (
+                            <span key={tag} className="spotlight-screen-btn">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="display-side-dials" aria-hidden="true">

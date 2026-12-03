@@ -9,259 +9,413 @@ import type {
 } from '../types/portfolio';
 
 /**
- * Centralized portfolio data.
- * All displayed personal details, copy, doors, roadmap milestones, and links live here.
+ * Centralized portfolio data populated from Tarunika B's resume and portrait.
  */
 export const PORTFOLIO_DATA: PortfolioProfile = {
   name: 'Tarunika.B',
   stitchedName: 'TARUNIKA.B',
-  titles: ['Creative Developer', 'Frontend Developer', '3D Enthusiast'],
+  titles: ['Full-Stack Developer', 'MERN & AI Builder', '3D Enthusiast'],
   introduction:
-    "Hello! I'm Tarunika, a passionate developer who enjoys building creative digital experiences by combining technology, design and innovation.",
+    "Hello! I'm Tarunika, a passionate developer who enjoys weaving together thoughtful code, design, and interactive experiences. Step inside to explore what I've been crafting.",
   tagline: 'Every stitch tells a story. Every project creates a possibility.',
   ctaLabel: 'Explore My Portfolio',
-  profileImageUrl: null,
+  profileImageUrl: '/images/tarunika-cream.jpg',
   profileInitials: 'TB',
 };
 
 export const PORTFOLIO_DOORS: PortfolioDoorItem[] = [
   {
-    id: 'craft',
+    id: 'projects',
     number: '01',
-    title: 'Craft & Skills',
-    subtitle: 'Creative dev, frontend craft & 3D.',
+    title: 'Projects',
+    subtitle: 'HearAid, NITC Attendance, Cartoon AI & Web.',
     accent: 'terracotta',
   },
   {
-    id: 'projects',
+    id: 'achievements',
     number: '02',
-    title: 'Projects',
-    subtitle: 'Woven works & interactive builds.',
+    title: 'Achievements',
+    subtitle: 'Hackathon victories & 4x wins.',
     accent: 'sage',
   },
   {
-    id: 'connect',
+    id: 'internships',
     number: '03',
-    title: 'Connect',
-    subtitle: 'Say hello & reach out.',
+    title: 'Internships',
+    subtitle: 'NIT Calicut & InterAptitudeHemGuru.',
     accent: 'rose',
+  },
+  {
+    id: 'certifications',
+    number: '04',
+    title: 'Certifications',
+    subtitle: 'Verified credentials & badges.',
+    accent: 'ochre',
   },
 ];
 
 export const CRAFT_FOCUS_AREAS: CraftFocusItem[] = [
   {
-    id: 'creative-dev',
-    title: 'Creative Developer',
+    id: 'fullstack-dev',
+    title: 'Full-Stack & MERN Developer',
     description:
-      'Blending interactive storytelling, motion choreography, and tactile handmade aesthetics into memorable web experiences.',
+      'Building end-to-end applications across React, Express, Node.js, MongoDB, Django, Flask, Spring Boot, and SQL.',
     accentColor: 'terracotta',
   },
   {
-    id: 'frontend-dev',
-    title: 'Frontend Developer',
+    id: 'ai-3d-dev',
+    title: '3D Web & AI Builder',
     description:
-      'Building responsive, accessible, component-driven interfaces with React, TypeScript, and thoughtful visual hierarchy.',
+      'Combining Three.js 3D coordinate animation, speech recognition, NLP, diffusion models, and WebSockets into accessible experiences.',
     accentColor: 'sage',
   },
   {
-    id: '3d-enthusiast',
-    title: '3D Enthusiast',
+    id: 'hackathon-winner',
+    title: 'Hackathon Winner & Intern',
     description:
-      'Exploring real-time WebGL, Three.js geometry, procedural materials, and lighting to bring physical craft depth to the browser.',
+      'Summer Software Development Intern at NIT Calicut, MERN Intern at InterAptitudeHemGuru, and multi-hackathon winner.',
     accentColor: 'rose',
   },
 ];
 
 export const PORTFOLIO_PROJECTS: ProjectSlotItem[] = [
   {
-    id: 'crochet-portfolio',
-    title: 'Interactive 3D Crochet Portfolio',
-    category: 'Creative Web & 3D',
+    id: 'hearaid',
+    title: 'HearAid',
+    category: 'Full-Stack & 3D Sign Language',
     summary:
-      'A handcrafted textile portfolio opening with a real-time 3D crochet hook, procedural spun yarn textures, and cinematic camera choreography.',
-    tags: ['React', 'TypeScript', 'Three.js', 'GSAP'],
-    statusLabel: 'Live Experience',
+      'Real-time speech-to-text web app mapping spoken language onto 3D (x, y, z) sign language gesture animations for inclusive communication.',
+    tags: ['React', 'Three.js', 'Socket.io', 'Node.js', 'MongoDB'],
+    statusLabel: 'February 2026',
   },
   {
-    id: 'project-slot-2',
-    title: 'Upcoming Craft Showcase',
-    category: 'Frontend & Motion',
+    id: 'nitc-attendance',
+    title: 'NITC Attendance',
+    category: 'Mobile Academic Solution',
     summary:
-      'Space reserved in your centralized portfolio data file to feature your next web interface or interactive design study.',
-    tags: ['React', 'UI Craft', 'Animation'],
-    statusLabel: 'Ready to Customize',
+      'Digital Flutter solution for efficiently managing faculty attendance, courses, student records, and Excel reports.',
+    tags: ['Flutter', 'Dart', 'SQLite', 'Material Design'],
+    statusLabel: 'June 2026',
   },
   {
-    id: 'project-slot-3',
-    title: 'Upcoming 3D Exploration',
-    category: '3D & Interactive',
+    id: 'cartoon-movie-generator',
+    title: 'Cartoon Movie Generator',
+    category: 'AI & Video Synthesis',
     summary:
-      'Space reserved in your centralized portfolio data file to showcase your next spatial web or Three.js experiment.',
-    tags: ['Three.js', 'WebGL', 'Design'],
-    statusLabel: 'Ready to Customize',
+      'AI-driven Python web app turning user story prompts into animated cartoon videos with NLP scene parsing, diffusion frames, TTS, and FFmpeg.',
+    tags: ['Python', 'Flask/Django', 'NLP', 'Diffusion', 'FFmpeg'],
+    statusLabel: 'August 2025',
+  },
+  {
+    id: 'birthday-remainder',
+    title: 'Birthday Remainder',
+    category: 'Full-Stack Web App',
+    summary:
+      "Responsive Django web app to add, view, update, and delete birthdays with SQLite ORM and Today's Birthdays dashboard.",
+    tags: ['Django', 'Python', 'SQLite ORM', 'HTML/CSS'],
+    statusLabel: 'March 2025',
   },
 ];
 
-export const CONNECT_CHANNELS: ConnectChannel[] = [
+export interface ContactDetailItem extends ConnectChannel {
+  kicker: string;
+  description: string;
+}
+
+export const CONNECT_CHANNELS: ContactDetailItem[] = [
   {
     id: 'email',
+    kicker: 'Direct Email',
     label: 'Email',
-    value: 'Add your email in src/data/portfolio.ts',
-    href: null,
+    value: 'tarunika.b2024cse@sece.ac.in',
+    description: 'Reach out anytime for internships, hackathons, or software collaborations.',
+    href: 'mailto:tarunika.b2024cse@sece.ac.in',
+  },
+  {
+    id: 'phone',
+    kicker: 'Phone',
+    label: 'Phone',
+    value: '+91 8248039422',
+    description: 'Available for quick calls, interview scheduling, and project demos.',
+    href: 'tel:+918248039422',
   },
   {
     id: 'github',
+    kicker: 'Code & Builds',
     label: 'GitHub',
-    value: 'Add your GitHub link in src/data/portfolio.ts',
-    href: null,
+    value: 'github.com/Tarunika-2596',
+    description: 'Browse source repositories for HearAid, Cartoon Movie Generator, and more.',
+    href: 'https://github.com/Tarunika-2596',
   },
   {
     id: 'linkedin',
+    kicker: 'Professional Network',
     label: 'LinkedIn',
-    value: 'Add your LinkedIn link in src/data/portfolio.ts',
-    href: null,
+    value: 'linkedin.com/in/tarunika-b-ab0846333',
+    description: 'Connect professionally for software roles and technical updates.',
+    href: 'https://www.linkedin.com/in/tarunika-b-ab0846333/',
+  },
+  {
+    id: 'self-intro',
+    kicker: 'Introduction',
+    label: 'Self-Intro Video',
+    value: 'Watch on Google Drive',
+    description: 'A quick personal introduction covering my background, projects, and goals.',
+    href: 'https://drive.google.com/file/d/1rPKROU6OC96NKGvCEfCXg46X_QOfh9GL/view?usp=sharing',
   },
 ];
 
 /**
- * Interactive Journey Roadmap stops displayed when each door opens.
- * Add your personal achievements, milestones, projects, and links here.
+ * Floating 3D gallery items for the 4 Door rooms:
+ * Door 01: Projects
+ * Door 02: Achievements
+ * Door 03: Internships
+ * Door 04: Certifications (supports certificate image uploads)
  */
 export const DOOR_JOURNEYS: Record<DoorPageId, DoorJourneyConfig> = {
-  craft: {
-    kicker: 'Door 01 / Journey Map',
-    heading: 'Craft, Skills & Milestones',
+  projects: {
+    kicker: 'Door 01 / Projects',
+    heading: 'Projects & Engineering Builds',
     intro:
-      'Follow the stitched trail through my core creative disciplines and customizable achievement stops.',
+      'Click any floating studio display to inspect architecture, tech stack, and GitHub repository links.',
     accent: 'terracotta',
     stops: [
       {
-        id: 'craft-stop-1',
+        id: 'proj-hearaid',
         step: '01',
-        kind: 'Core Discipline',
-        title: 'Creative Developer',
+        kind: 'February 2026 • Flagship',
+        title: 'HearAid — Speech to 3D Sign Language',
         summary:
-          'Blending technology, design, and innovation into expressive digital experiences.',
+          'Converts real-time speech into text and maps it to stored 3D (x, y, z) sign language animation coordinates.',
         details:
-          'Focused on crafting interactive stories on the web—pairing tactile aesthetics, smooth GSAP timelines, and thoughtful visual rhythm so every interaction feels intentional.',
-        tags: ['Creative Coding', 'GSAP Motion', 'Visual Storytelling'],
+          'Developed an inclusive communication platform using React, Three.js, React Speech Recognition, Socket.io, and Bootstrap on the frontend with Node.js, Express, MongoDB, Mongoose, and Socket.io on the backend. Winner of 4 inter-collegiate project presentations.',
+        tags: ['React', 'Three.js', 'Socket.io', 'Node.js', 'MongoDB'],
+        href: 'https://github.com/Tarunika-2596/Hear_Aid.git',
       },
       {
-        id: 'craft-stop-2',
+        id: 'proj-nitc-attendance',
         step: '02',
-        kind: 'Core Discipline',
-        title: 'Frontend Developer',
+        kind: 'June 2026 • Mobile App',
+        title: 'NITC Attendance Application',
         summary:
-          'Building clean, responsive, component-driven web applications.',
+          'Digital Flutter solution for efficiently managing faculty attendance, courses, student records, and Excel reports.',
         details:
-          'Structured React and TypeScript architecture with responsive layouts, accessible reduced-motion fallbacks, and fine-tuned CSS styling.',
-        tags: ['React', 'TypeScript', 'Responsive UI'],
+          'Built with Flutter, Dart, SQLite, Shared Preferences, Excel Package, and Material Design using Android Studio, VS Code, and GitHub. Simplifies attendance tracking, reduces manual work, and ensures accurate, organized academic records.',
+        tags: ['Flutter', 'Dart', 'SQLite', 'Excel Export'],
+        href: 'https://github.com/Tarunika-2596/NITC-Attendance.git',
       },
       {
-        id: 'craft-stop-3',
+        id: 'proj-cartoon-generator',
         step: '03',
-        kind: 'Core Discipline',
-        title: '3D Enthusiast',
+        kind: 'August 2025 • Generative AI',
+        title: 'Cartoon Movie Generator',
         summary:
-          'Bringing depth, procedural materials, and real-time lighting to the browser.',
+          'AI-driven web app turning story text into cartoon videos with NLP, diffusion imagery, TTS, and FFmpeg.',
         details:
-          'Creating Three.js and React Three Fiber scenes with custom geometry, physically-based yarn textures, shadows, and camera choreography.',
-        tags: ['Three.js', 'React Three Fiber', 'WebGL'],
+          'Uses NLP for scene and story understanding, Text-to-Image diffusion models for cartoon frame generation, dialogue speech bubbles, TTS narration, and FFmpeg video assembly inside a Flask/Django web UI.',
+        tags: ['Python', 'Flask/Django', 'Diffusion AI', 'FFmpeg'],
+        href: 'https://github.com/Tarunika-2596/cartoon_movie_generator.git',
       },
       {
-        id: 'craft-stop-4',
+        id: 'proj-birthday-remainder',
         step: '04',
-        kind: 'Achievement Slot',
-        title: 'Add Your Achievement or Milestone',
+        kind: 'March 2025 • Web App',
+        title: 'Birthday Remainder',
         summary:
-          'Reserved stop in src/data/portfolio.ts for your personal achievement, award, or certification.',
+          "Responsive Django web app to add, view, update, and delete birthdays with a Today's Birthdays dashboard.",
         details:
-          'Edit DOOR_JOURNEYS.craft.stops in src/data/portfolio.ts to add your own achievements, hackathon recognitions, or milestones along this stitched roadmap.',
-        tags: ['Editable in portfolio.ts', 'Milestone'],
+          'Built with Django, Python, HTML, and CSS. Migrated file-based records to SQLite via Django ORM with server-side form validation and clean mobile-friendly navigation.',
+        tags: ['Django', 'Python', 'SQLite ORM', 'HTML/CSS'],
+        href: 'https://github.com/Tarunika-2596/Birthday-Remainder.git',
       },
     ],
   },
-  projects: {
-    kicker: 'Door 02 / Journey Map',
-    heading: 'Project Journey & Works',
+  achievements: {
+    kicker: 'Door 02 / Achievements',
+    heading: 'Hackathon Wins & Honors',
     intro:
-      'Step along the yarn trail and click any stop to open its full story card.',
+      'Click any floating display to explore hackathon victories, project presentation wins, and national finalist highlights.',
     accent: 'sage',
     stops: [
       {
-        id: 'proj-stop-1',
+        id: 'ach-melinia',
         step: '01',
-        kind: 'Live Experience',
-        title: 'Interactive 3D Crochet Portfolio',
+        kind: '2026 • Hackathon Winner',
+        title: "Melinia '26 — Flagship Hackathon Winner",
         summary:
-          'A handmade textile portfolio opening with a real-time 3D crochet hook stitching TARUNIKA.B.',
+          "First-place winners of the Melinia '26 flagship hackathon event with Rs. 10,000 cash prize.",
         details:
-          'Features procedural 3-ply terracotta yarn materials, interlocking braided V-stitches, a dynamic working yarn strand unwinding from a 3D yarn ball, torn-fabric transitions, and interactive doors.',
-        tags: ['React', 'TypeScript', 'Three.js', 'GSAP'],
+          "Led prototype architecture and rapid full-stack execution to win the Rs. 10,000 flagship hackathon championship at Melinia '26.",
+        tags: ['Winner', 'Rs. 10,000 Prize', '2026'],
       },
       {
-        id: 'proj-stop-2',
+        id: 'ach-wie-hacks',
         step: '02',
-        kind: 'Project Slot',
-        title: 'Featured Project Milestone 02',
+        kind: '2026 • IEEE Winner',
+        title: 'WIE Hacks 2026 — IEEE Winners',
         summary:
-          'Reserved showcase slot in src/data/portfolio.ts for your frontend or creative web project.',
+          'Emerged as winners at the 2026 IEEE Women in Engineering (WIE) Hacks competition.',
         details:
-          'Customize this stop in DOOR_JOURNEYS.projects.stops with your project title, live link, tech stack, and highlights.',
-        tags: ['Frontend', 'UI Craft', 'Customizable'],
+          'Designed, engineered, and pitched a high-impact technical prototype to claim first place at IEEE WIE Hacks 2026.',
+        tags: ['IEEE', 'WIE Hacks', 'Winner', '2026'],
       },
       {
-        id: 'proj-stop-3',
+        id: 'ach-hearaid-4x',
         step: '03',
-        kind: 'Project Slot',
-        title: 'Featured Project Milestone 03',
+        kind: '2026 • 4x Champion',
+        title: '4x Project Presentation Winner (HearAid)',
         summary:
-          'Reserved showcase slot in src/data/portfolio.ts for your 3D or interactive experiment.',
+          'HearAid won 4 separate project presentation events for real-time speech-to-3D accessibility.',
         details:
-          'Add your Three.js scenes, interactive prototypes, or creative development builds directly in src/data/portfolio.ts.',
-        tags: ['Three.js', '3D Web', 'Customizable'],
+          'Showcased live speech recognition driving 3D (x, y, z) sign language coordinates across four competitive project presentations, winning first prize in all four.',
+        tags: ['4x Winner', 'HearAid', 'Accessibility'],
+        href: 'https://github.com/Tarunika-2596/Hear_Aid.git',
+      },
+      {
+        id: 'ach-skillawake',
+        step: '04',
+        kind: '2026 • MSME Runner-Up',
+        title: 'SkillAwake — MSME Hackathon Runner-Up',
+        summary:
+          'Secured Runner-Up finish at the SkillAwake MSME Hackathon in 2026.',
+        details:
+          'Built a practical, user-tested solution under hackathon time constraints to win the MSME Hackathon Runner-Up honor.',
+        tags: ['Runner-Up', 'MSME', '2026'],
+      },
+      {
+        id: 'ach-adya-ai',
+        step: '05',
+        kind: '2025 • Finalist',
+        title: 'Adya AI Hack N Thon — Finalist',
+        summary:
+          'Selected as Finalist at the Adya AI Hack N Thon competition in 2025.',
+        details:
+          'Advanced through competitive evaluation rounds with an applied AI solution at Adya AI Hack N Thon 2025.',
+        tags: ['Finalist', 'AI Hackathon', '2025'],
+      },
+      {
+        id: 'ach-hack-horizon',
+        step: '06',
+        kind: '2025 • Top 50 / 300 Teams',
+        title: 'Hack The Horizon — Top 50 (ATHLIXURE)',
+        summary:
+          'Shortlisted among the Top 50 out of 300 competing teams at Hack The Horizon 2025.',
+        details:
+          'Team ATHLIXURE was shortlisted into the Top 50 out of 300 participating teams for problem framing, design clarity, and technical execution.',
+        tags: ['Top 50 / 300', 'ATHLIXURE', '2025'],
       },
     ],
   },
-  connect: {
-    kicker: 'Door 03 / Journey Map',
-    heading: 'Connect & Collaborations',
+  internships: {
+    kicker: 'Door 03 / Internships',
+    heading: 'Industry & Research Internships',
     intro:
-      'Every stitch tells a story—follow the final trail to reach out or connect.',
+      'Hands-on software engineering internships across Java desktop systems at NIT Calicut and full-stack MERN development.',
     accent: 'rose',
     stops: [
       {
-        id: 'connect-stop-1',
+        id: 'intern-nitc',
         step: '01',
-        kind: 'Direct Reach',
-        title: 'Email',
-        summary: 'Add your preferred email address in src/data/portfolio.ts.',
+        kind: '2026 • Summer Internship • NIT Calicut',
+        title: 'Software Development — Summer Internship at NIT, Calicut',
+        summary:
+          'Completed a one-month Summer Internship Programme at the National Institute of Technology Calicut (NITC), developing an Offline Standalone Faculty Attendance Management System.',
         details:
-          'Open src/data/portfolio.ts and set both summary/details and href (e.g. mailto:...) on connect-stop-1 so visitors can email you directly from this pop-up.',
-        tags: ['Email', 'Editable in portfolio.ts'],
-        href: null,
+          'Designed and implemented a standalone offline desktop application at NIT Calicut using Java, Java Swing, MySQL, and JDBC. Managed faculty attendance tracking, structured course records, and local MySQL persistence without relying on internet connectivity.',
+        tags: ['NIT Calicut', 'Java', 'Java Swing', 'MySQL', 'JDBC'],
+        imageUrl: '/images/nit-calicut-internship.jpg',
       },
       {
-        id: 'connect-stop-2',
+        id: 'intern-mern',
         step: '02',
-        kind: 'Code & Builds',
-        title: 'GitHub',
-        summary: 'Add your GitHub profile URL in src/data/portfolio.ts.',
+        kind: 'December 2025 • MERN Stack Internship',
+        title: 'MERN Stack Development — InterAptitudeHemGuru',
+        summary:
+          'Completed a one-month MERN Stack internship (December 2025), developing a full-stack Movie Booking System.',
         details:
-          'Link your repositories and creative code experiments here by setting href on connect-stop-2 in src/data/portfolio.ts.',
-        tags: ['GitHub', 'Open Source'],
-        href: null,
+          'Developed an end-to-end Movie Booking System combining MongoDB, Express.js, React, Node.js, and Flowise workflows—supporting interactive seat & showtime booking flows backed by REST APIs and database persistence.',
+        tags: ['MongoDB', 'Express.js', 'React', 'Node.js', 'Flowise'],
+      },
+    ],
+  },
+  certifications: {
+    kicker: 'Door 04 / Certifications',
+    heading: 'Certifications & Credentials',
+    intro:
+      'Verified certifications and technical credentials across MERN, Java, SQL, Python, and Data Structures.',
+    accent: 'ochre',
+    stops: [
+      {
+        id: 'cert-mern',
+        step: '01',
+        kind: '2026 • Udemy',
+        title: 'Modern MERN Stack | React Node Express MongoDB',
+        summary:
+          'Completed comprehensive full-stack MERN certification on Udemy (2026).',
+        details:
+          'Covered REST APIs, React state & hooks, Node.js, Express routing/middleware, and MongoDB schema modeling.',
+        tags: ['Udemy', 'MERN Stack', '2026'],
+        imageUrl: null,
       },
       {
-        id: 'connect-stop-3',
-        step: '03',
-        kind: 'Network',
-        title: 'LinkedIn',
-        summary: 'Add your LinkedIn profile URL in src/data/portfolio.ts.',
+        id: 'cert-oracle-java',
+        step: '02',
+        kind: '2025 • Oracle',
+        title: 'Oracle Badge in Java Programming',
+        summary:
+          'Earned the official Oracle Badge recognizing Java Programming proficiency (2025).',
         details:
-          'Update connect-stop-3 in src/data/portfolio.ts with your LinkedIn URL to enable one-click visiting from this roadmap pop-up.',
-        tags: ['LinkedIn', 'Connect'],
-        href: null,
+          'Validated object-oriented design, core Java APIs, collections, exception handling, and strong coding fundamentals.',
+        tags: ['Oracle Badge', 'Java', '2025'],
+        imageUrl: null,
+      },
+      {
+        id: 'cert-hackerrank-sql',
+        step: '03',
+        kind: '2025 • HackerRank',
+        title: 'Certified in SQL (Basics, Intermediate, Advanced)',
+        summary:
+          'Cleared all three HackerRank SQL certifications: Basics, Intermediate, and Advanced (2025).',
+        details:
+          'Demonstrated mastery across joins, aggregations, window functions, subqueries, and relational query optimization.',
+        tags: ['HackerRank', 'SQL', '2025'],
+        imageUrl: null,
+      },
+      {
+        id: 'cert-dsa-cpp',
+        step: '04',
+        kind: '2025 • Udemy',
+        title: 'Mastered Data Structure & Algorithm in C and C++',
+        summary:
+          'Completed intensive Data Structures and Algorithms training in C and C++ (2025).',
+        details:
+          'Studied recursion, arrays, linked lists, stacks, queues, trees, graphs, sorting, and dynamic programming.',
+        tags: ['Udemy', 'DSA', 'C / C++'],
+        imageUrl: null,
+      },
+      {
+        id: 'cert-python',
+        step: '05',
+        kind: '2025 • Udemy',
+        title: 'Certified in Python Programming Language MasterClass',
+        summary:
+          'Completed full Python Programming MasterClass certification on Udemy (2025).',
+        details:
+          'Covered core Python, OOP, file handling, modules, scripting, and application foundations.',
+        tags: ['Udemy', 'Python', '2025'],
+        imageUrl: null,
+      },
+      {
+        id: 'cert-complete-java',
+        step: '06',
+        kind: '2025 • Udemy',
+        title: 'Certified in Complete Java-Programming',
+        summary:
+          'Completed Complete Java-Programming course certification on Udemy (2025).',
+        details:
+          'Built hands-on OOP programs, multi-threading exercises, JDBC connectivity, and modular Java code.',
+        tags: ['Udemy', 'Java', '2025'],
+        imageUrl: null,
       },
     ],
   },

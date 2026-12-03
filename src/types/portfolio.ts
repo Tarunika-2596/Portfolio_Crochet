@@ -25,14 +25,20 @@ export interface ProjectSlotItem {
   statusLabel: string;
 }
 
-export type DoorPageId = 'craft' | 'projects' | 'connect';
+export type DoorPageId =
+  | 'projects'
+  | 'achievements'
+  | 'internships'
+  | 'certifications';
+
+export type DoorAccent = 'terracotta' | 'sage' | 'rose' | 'ochre';
 
 export interface PortfolioDoorItem {
   id: DoorPageId;
   number: string;
   title: string;
   subtitle: string;
-  accent: 'terracotta' | 'sage' | 'rose';
+  accent: DoorAccent;
 }
 
 export interface ConnectChannel {
@@ -51,13 +57,14 @@ export interface JourneyStopItem {
   details: string;
   tags: string[];
   href?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface DoorJourneyConfig {
   kicker: string;
   heading: string;
   intro: string;
-  accent: 'terracotta' | 'sage' | 'rose';
+  accent: DoorAccent;
   stops: JourneyStopItem[];
 }
 

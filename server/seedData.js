@@ -3,7 +3,7 @@
  * Doors: 01 Projects, 02 Achievements, 03 Internships, 04 Certifications.
  */
 export const INITIAL_DB = {
-  schemaVersion: 8,
+  schemaVersion: 22,
   profile: {
     name: 'Tarunika.B',
     stitchedName: 'TARUNIKA.B',
@@ -63,19 +63,19 @@ export const INITIAL_DB = {
           details:
             'Developed an inclusive communication platform using React, Three.js, React Speech Recognition, Socket.io, and Bootstrap on the frontend with Node.js, Express, MongoDB, Mongoose, and Socket.io on the backend. Winner of 4 inter-collegiate project presentations.',
           tags: ['React', 'Three.js', 'Socket.io', 'Node.js', 'MongoDB'],
-          href: 'https://github.com/Tarunika-2596/Hear_Aid.git',
+          href: 'https://github.com/cse253/HEARAIDNEWW.git',
         },
         {
           id: 'proj-nitc-attendance',
           step: '02',
           kind: 'June 2026 • Mobile App',
-          title: 'NITC Attendance Application',
+          title: 'NITC Attendance Management System',
           summary:
             'Digital Flutter solution for efficiently managing faculty attendance, courses, student records, and Excel reports.',
           details:
             'Built with Flutter, Dart, SQLite, Shared Preferences, Excel Package, and Material Design using Android Studio, VS Code, and GitHub. Simplifies attendance tracking, reduces manual work, and ensures accurate, organized academic records.',
           tags: ['Flutter', 'Dart', 'SQLite', 'Excel Export'],
-          href: 'https://github.com/Tarunika-2596/NITC-Attendance.git',
+          href: 'https://github.com/Tarunika-2596/Faculty-Attendance-Management-System.git',
         },
         {
           id: 'proj-cartoon-generator',
@@ -101,6 +101,18 @@ export const INITIAL_DB = {
           tags: ['Django', 'Python', 'SQLite ORM', 'HTML/CSS'],
           href: 'https://github.com/Tarunika-2596/Birthday-Remainder.git',
         },
+        {
+          id: 'proj-certifyhub',
+          step: '05',
+          kind: 'Certificate Vault Platform',
+          title: 'CertifyHub',
+          summary:
+            'A platform where users can save their certificates safely without losing them, acting as a personal certificate vault.',
+          details:
+            'CertifyHub is a dedicated certificate vault platform built so users can securely store, organize, and retrieve all their academic and achievement certificates in one place without risking loss or misplacement.',
+          tags: ['Certificate Vault', 'Secure Storage', 'Web Platform'],
+          href: 'https://github.com/Tarunika-2596/CertifyHub.git',
+        },
       ],
     },
     achievements: {
@@ -120,6 +132,7 @@ export const INITIAL_DB = {
           details:
             "Led prototype architecture and rapid full-stack execution to win the Rs. 10,000 flagship hackathon championship at Melinia '26.",
           tags: ['Winner', 'Rs. 10,000 Prize', '2026'],
+          imageUrl: '/images/achievements/melinia-26.jpg',
         },
         {
           id: 'ach-wie-hacks',
@@ -131,6 +144,7 @@ export const INITIAL_DB = {
           details:
             'Designed, engineered, and pitched a high-impact technical prototype to claim first place at IEEE WIE Hacks 2026.',
           tags: ['IEEE', 'WIE Hacks', 'Winner', '2026'],
+          imageUrl: '/images/achievements/wie-hacks-2026.jpg',
         },
         {
           id: 'ach-hearaid-4x',
@@ -142,7 +156,7 @@ export const INITIAL_DB = {
           details:
             'Showcased live speech recognition driving 3D (x, y, z) sign language coordinates across four competitive project presentations, winning first prize in all four.',
           tags: ['4x Winner', 'HearAid', 'Accessibility'],
-          href: 'https://github.com/Tarunika-2596/Hear_Aid.git',
+          imageUrl: '/images/achievements/hearaid-4x-winner.jpg',
         },
         {
           id: 'ach-skillawake',
@@ -154,6 +168,7 @@ export const INITIAL_DB = {
           details:
             'Built a practical, user-tested solution under hackathon time constraints to win the MSME Hackathon Runner-Up honor.',
           tags: ['Runner-Up', 'MSME', '2026'],
+          imageUrl: '/images/achievements/skillawake-2026.jpg',
         },
         {
           id: 'ach-adya-ai',
@@ -176,6 +191,19 @@ export const INITIAL_DB = {
           details:
             'Team ATHLIXURE was shortlisted into the Top 50 out of 300 participating teams for problem framing, design clarity, and technical execution.',
           tags: ['Top 50 / 300', 'ATHLIXURE', '2025'],
+          imageUrl: '/images/achievements/hack-the-horizon.jpg',
+        },
+        {
+          id: 'ach-mini-expo',
+          step: '07',
+          kind: 'Sri Eshwar College of Engineering • 3rd Place',
+          title: 'MINI Project Expo — Third Place Winner',
+          summary:
+            'Won Third Place at the MINI Project Expo hosted at Sri Eshwar College of Engineering.',
+          details:
+            'Presented our team project at the MINI Project Expo at Sri Eshwar College of Engineering and secured Third Place among participating student teams.',
+          tags: ['Third Place', 'MINI Project Expo', 'Sri Eshwar'],
+          imageUrl: '/images/achievements/mini-project-expo.jpg',
         },
       ],
     },
@@ -215,12 +243,49 @@ export const INITIAL_DB = {
       kicker: 'Door 04 / Certifications',
       heading: 'Certifications & Credentials',
       intro:
-        'Verified certifications and technical credentials across MERN, Java, SQL, Python, and Data Structures.',
+        'Verified certifications and technical credentials across AWS Cloud, MERN, Java, SQL, Python, and Data Structures.',
       accent: 'ochre',
       stops: [
         {
-          id: 'cert-mern',
+          id: 'cert-aws-cp',
           step: '01',
+          kind: '2026 • Amazon Web Services',
+          title: 'AWS Certified Cloud Practitioner',
+          summary:
+            'Earned the AWS Certified Cloud Practitioner credential (Issued Nov 30, 2026 – Valid Nov 30, 2029).',
+          details:
+            'Validation Number: ac1d437e64864efe9166a9420b6c1d4d. Validates foundational cloud fluency across AWS core services, security, billing, and cloud architecture.',
+          tags: ['AWS Certified', 'Cloud', '2026–2029'],
+          href: 'https://aws.amazon.com/verification',
+          imageUrl: '/images/certifications/aws-cloud-practitioner.jpg',
+        },
+        {
+          id: 'cert-nptel-ob',
+          step: '02',
+          kind: 'Jul–Oct 2026 • NPTEL Elite (IIT Hyderabad)',
+          title: 'NPTEL — Organisational Behaviour (Elite)',
+          summary:
+            'Awarded Elite NPTEL Online Certification with 76% consolidated score in the 12-week Organisational Behaviour course.',
+          details:
+            'Completed 25/25 in online assignments and 51/75 in the proctored exam (Roll No: NPTEL26MG113S1384107040) conducted by IIT Hyderabad via SWAYAM-NPTEL.',
+          tags: ['NPTEL Elite', 'IIT Hyderabad', '76% Score'],
+          imageUrl: '/images/certifications/nptel-organisational-behaviour.jpg',
+        },
+        {
+          id: 'cert-nptel-dt',
+          step: '03',
+          kind: 'Jan–Feb 2026 • NPTEL Elite (IIT Madras)',
+          title: 'NPTEL — Design Thinking - A Primer (Elite)',
+          summary:
+            'Awarded Elite NPTEL Online Certification with 67% consolidated score in Design Thinking - A Primer (4-week course).',
+          details:
+            'Scored 22.33/25 in online assignments and 45/75 in the proctored exam (Roll No: NPTEL26MG51S353705115) offered by IIT Madras via SWAYAM-NPTEL.',
+          tags: ['NPTEL Elite', 'IIT Madras', 'Design Thinking'],
+          imageUrl: '/images/certifications/nptel-design-thinking.jpg',
+        },
+        {
+          id: 'cert-mern',
+          step: '04',
           kind: '2026 • Udemy',
           title: 'Modern MERN Stack | React Node Express MongoDB',
           summary:
@@ -232,7 +297,7 @@ export const INITIAL_DB = {
         },
         {
           id: 'cert-oracle-java',
-          step: '02',
+          step: '05',
           kind: '2025 • Oracle',
           title: 'Oracle Badge in Java Programming',
           summary:
@@ -244,7 +309,7 @@ export const INITIAL_DB = {
         },
         {
           id: 'cert-hackerrank-sql',
-          step: '03',
+          step: '06',
           kind: '2025 • HackerRank',
           title: 'Certified in SQL (Basics, Intermediate, Advanced)',
           summary:
@@ -256,7 +321,7 @@ export const INITIAL_DB = {
         },
         {
           id: 'cert-dsa-cpp',
-          step: '04',
+          step: '07',
           kind: '2025 • Udemy',
           title: 'Mastered Data Structure & Algorithm in C and C++',
           summary:
@@ -268,7 +333,7 @@ export const INITIAL_DB = {
         },
         {
           id: 'cert-python',
-          step: '05',
+          step: '08',
           kind: '2025 • Udemy',
           title: 'Certified in Python Programming Language MasterClass',
           summary:
@@ -280,7 +345,7 @@ export const INITIAL_DB = {
         },
         {
           id: 'cert-complete-java',
-          step: '06',
+          step: '09',
           kind: '2025 • Udemy',
           title: 'Certified in Complete Java-Programming',
           summary:

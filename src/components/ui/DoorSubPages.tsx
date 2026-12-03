@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { uploadStopImage } from '../../services/api';
+import { DOOR_JOURNEYS } from '../../data/portfolio';
 import type {
   DoorJourneyConfig,
   DoorPageId,
@@ -11,25 +11,8 @@ import type { InnerPageRoute } from './SiteHeader';
 interface DoorSubPageProps {
   pageId: DoorPageId;
   journey: DoorJourneyConfig;
-  backendConnected: boolean;
-  onStopImageUpdated: (pageId: DoorPageId, stopId: string, imageUrl: string) => void;
   reducedMotion: boolean;
   onNavigate: (route: InnerPageRoute) => void;
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('Could not read selected image.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('Could not read selected image.'));
-    reader.readAsDataURL(file);
-  });
 }
 
 /**
@@ -78,8 +61,6 @@ function buildZigzagPolygon(): string {
 export const DoorSubPage: React.FC<DoorSubPageProps> = ({
   pageId,
   journey,
-  backendConnected,
-  onStopImageUpdated,
   reducedMotion,
   onNavigate,
 }) => {
@@ -87,57 +68,16 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
   const swatchCardRef = useRef<HTMLDivElement | null>(null);
-  const internUploadRef = useRef<HTMLInputElement | null>(null);
-  const [internUploadStopId, setInternUploadStopId] = useState<string | null>(null);
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  // Per-item working photo upload state (Internships)
-  const [isUploadingCertImage, setIsUploadingCertImage] = useState(false);
-  const [certUploadFeedback, setCertUploadFeedback] = useState<string | null>(null);
-
   const [zoomedCertStop, setZoomedCertStop] = useState<JourneyStopItem | null>(null);
 
   const zigzagClip = useMemo(() => buildZigzagPolygon(), []);
 
   useEffect(() => {
     setSelectedIndex(null);
-    setCertUploadFeedback(null);
     setZoomedCertStop(null);
   }, [pageId]);
-
-  useEffect(() => {
-    setCertUploadFeedback(null);
-  }, [selectedIndex]);
-
-  const handleInspectorCertUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    stopId: string
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = '';
-    setCertUploadFeedback(null);
-
-    if (!backendConnected) {
-      setCertUploadFeedback('Backend offline — run npm run dev to upload certificates.');
-      return;
-    }
-
-    setIsUploadingCertImage(true);
-    try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const savedUrl = await uploadStopImage(pageId, stopId, dataUrl);
-      onStopImageUpdated(pageId, stopId, savedUrl);
-      setCertUploadFeedback('Certificate image saved!');
-    } catch (err) {
-      setCertUploadFeedback(
-        err instanceof Error ? err.message : 'Upload failed.'
-      );
-    } finally {
-      setIsUploadingCertImage(false);
-    }
-  };
 
   // Subtle 3D tilt parallax on the floating gallery stage
   useEffect(() => {
@@ -238,6 +178,13 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
   const selectedStop =
     selectedIndex !== null ? journey.stops[selectedIndex] ?? null : null;
 
+  const selectedStopImageUrl = selectedStop
+    ? selectedStop.imageUrl ??
+      DOOR_JOURNEYS[pageId]?.stops.find((s) => s.id === selectedStop.id)
+        ?.imageUrl ??
+      null
+    : null;
+
   return (
     <main ref={pageRef} className={`home-main roadmap-accent-${journey.accent}`}>
       <div className="subpage-topbar gallery-reveal">
@@ -289,18 +236,6 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
           className="internships-showcase"
           aria-label={journey.heading}
         >
-          <input
-            ref={internUploadRef}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={(e) => {
-              if (internUploadStopId) {
-                void handleInspectorCertUpload(e, internUploadStopId);
-              }
-            }}
-          />
-
           {journey.stops.map((stop) => {
             const hasPhoto = Boolean(stop.imageUrl);
             return (
@@ -319,24 +254,6 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
                         className="internship-photo-img"
                       />
                     </div>
-                    <button
-                      type="button"
-                      className="internship-photo-btn"
-                      disabled={isUploadingCertImage && internUploadStopId === stop.id}
-                      onClick={() => {
-                        setInternUploadStopId(stop.id);
-                        internUploadRef.current?.click();
-                      }}
-                    >
-                      {isUploadingCertImage && internUploadStopId === stop.id
-                        ? 'Saving Photo...'
-                        : 'Update Working Photo'}
-                    </button>
-                    {certUploadFeedback && internUploadStopId === stop.id && (
-                      <span className="cert-upload-status" role="status">
-                        {certUploadFeedback}
-                      </span>
-                    )}
                   </div>
                 )}
 
@@ -404,6 +321,18 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
                     </span>
                   ))}
                 </div>
+
+                {stop.href && (
+                  <a
+                    className="cert-verify-link"
+                    href={stop.href}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>Verify Credential</span>
+                    <span aria-hidden="true">&#8599;</span>
+                  </a>
+                )}
               </div>
             </article>
           ))}
@@ -436,7 +365,7 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
 
                     <span className="display-kicker">{stop.kind}</span>
                     <h2 className="display-title">{stop.title}</h2>
-                    {stop.imageUrl ? (
+                    {stop.imageUrl && pageId !== 'achievements' ? (
                       <div className="display-cert-thumb">
                         <img src={stop.imageUrl} alt={stop.title} />
                       </div>
@@ -547,11 +476,11 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
                       <span className="chrome-dot" />
                     </div>
 
-                    {selectedStop.imageUrl ? (
+                    {selectedStopImageUrl ? (
                       <div className="spotlight-cert-stage">
                         <img
                           className="spotlight-cert-img"
-                          src={selectedStop.imageUrl}
+                          src={selectedStopImageUrl}
                           alt={selectedStop.title}
                         />
                       </div>

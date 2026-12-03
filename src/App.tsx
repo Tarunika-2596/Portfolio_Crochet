@@ -18,6 +18,7 @@ import {
   DOOR_JOURNEYS,
   PORTFOLIO_DATA,
   PORTFOLIO_DOORS,
+  PORTFOLIO_SCHEMA_VERSION,
 } from './data/portfolio';
 import {
   fetchJourneyRoom,
@@ -200,13 +201,16 @@ export const App: React.FC = () => {
 
     if (isDoorRoute(activePage)) {
       fetchJourneyRoom(activePage)
-        .then((journey) => {
+        .then(({ journey, schemaVersion }) => {
           if (cancelled || !journey) return;
           setPortfolio((prev) => ({
             ...prev,
             journeys: {
               ...prev.journeys,
-              [activePage]: journey,
+              [activePage]:
+                schemaVersion >= PORTFOLIO_SCHEMA_VERSION
+                  ? journey
+                  : DOOR_JOURNEYS[activePage],
             },
           }));
           setBackendConnected(true);
@@ -219,13 +223,20 @@ export const App: React.FC = () => {
         .then((data) => {
           if (cancelled) return;
           const hasValidDoors =
+            (data.schemaVersion ?? 0) >= PORTFOLIO_SCHEMA_VERSION &&
             Boolean(data.journeys?.internships) &&
             Boolean(data.journeys?.certifications) &&
             Array.isArray(data.doors) &&
             data.doors.length === 4;
-          if (hasValidDoors) {
-            setPortfolio(data);
-          }
+          setPortfolio(
+            hasValidDoors
+              ? data
+              : {
+                  profile: PORTFOLIO_DATA,
+                  doors: PORTFOLIO_DOORS,
+                  journeys: DOOR_JOURNEYS,
+                }
+          );
           setBackendConnected(true);
         })
         .catch(() => {
@@ -237,24 +248,6 @@ export const App: React.FC = () => {
       cancelled = true;
     };
   }, [activePage]);
-
-  const handleStopImageUpdated = useCallback(
-    (pageId: DoorPageId, stopId: string, imageUrl: string) => {
-      setPortfolio((prev) => ({
-        ...prev,
-        journeys: {
-          ...prev.journeys,
-          [pageId]: {
-            ...prev.journeys[pageId],
-            stops: prev.journeys[pageId].stops.map((stop) =>
-              stop.id === stopId ? { ...stop, imageUrl } : stop
-            ),
-          },
-        },
-      }));
-    },
-    []
-  );
 
   const handleExplorePortfolio = useCallback(() => {
     setTearTarget((prev) => prev ?? 'home');
@@ -343,8 +336,6 @@ export const App: React.FC = () => {
             <DoorSubPage
               pageId={activePage}
               journey={portfolio.journeys[activePage]}
-              backendConnected={backendConnected}
-              onStopImageUpdated={handleStopImageUpdated}
               reducedMotion={reducedMotion}
               onNavigate={handleInnerNavigate}
             />

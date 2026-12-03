@@ -11,9 +11,9 @@
   --terracotta-light: #d47b60;
 
   /* High-contrast Readable Typography */
-  --chocolate-dark: #38251d;
-  --chocolate-mid: #5b4338;
-  --chocolate-muted: #7a6155;
+  --chocolate-dark: #2c1b14;
+  --chocolate-mid: #463127;
+  --chocolate-muted: #5d453b;
 
   /* Fonts */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
@@ -1525,23 +1525,23 @@ body {
 }
 
 .roadmap-accent-terracotta {
-  --road-accent: #b85a40;
-  --road-accent-soft: rgba(184, 90, 64, 0.14);
+  --road-accent: #9e3f27;
+  --road-accent-soft: rgba(184, 90, 64, 0.16);
 }
 
 .roadmap-accent-sage {
-  --road-accent: #6c8369;
-  --road-accent-soft: rgba(126, 148, 123, 0.16);
+  --road-accent: #4c6748;
+  --road-accent-soft: rgba(108, 131, 105, 0.18);
 }
 
 .roadmap-accent-rose {
-  --road-accent: #b16e66;
-  --road-accent-soft: rgba(199, 139, 131, 0.18);
+  --road-accent: #944b43;
+  --road-accent-soft: rgba(177, 110, 102, 0.2);
 }
 
 .roadmap-accent-ochre {
-  --road-accent: #a6742b;
-  --road-accent-soft: rgba(183, 133, 62, 0.18);
+  --road-accent: #8c5c18;
+  --road-accent-soft: rgba(166, 116, 43, 0.2);
 }
 
 .roadmap-spine-wrap {
@@ -2210,11 +2210,11 @@ body {
 .display-hover-cue {
   align-self: flex-end;
   padding-right: 0.35rem;
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--road-accent, var(--terracotta));
-  opacity: 0.78;
+  color: var(--road-accent, var(--terracotta-deep));
+  opacity: 0.94;
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
@@ -2424,20 +2424,20 @@ body {
 }
 
 .zigzag-kicker {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--chocolate-muted);
+  color: var(--road-accent, var(--terracotta-deep));
 }
 
 .zigzag-close-btn {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid transparent;
-  background: rgba(56, 37, 29, 0.06);
-  color: var(--road-accent, var(--terracotta));
+  border: 1px solid rgba(56, 37, 29, 0.16);
+  background: rgba(56, 37, 29, 0.08);
+  color: var(--chocolate-dark);
   font-size: 1.4rem;
   line-height: 1;
   display: inline-flex;
@@ -2448,7 +2448,7 @@ body {
 }
 
 .zigzag-close-btn:hover {
-  background: rgba(56, 37, 29, 0.12);
+  background: rgba(56, 37, 29, 0.14);
   transform: scale(1.06);
 }
 
@@ -2456,12 +2456,10 @@ body {
   margin: 0;
   font-family: var(--font-serif);
   font-size: clamp(1.58rem, 2.7vw, 2.15rem);
-  line-height: 1.12;
+  line-height: 1.15;
   font-weight: 700;
-  color: #fcfbf8;
-  -webkit-text-stroke: 1.35px var(--road-accent, var(--terracotta));
-  paint-order: stroke fill;
-  text-shadow: 0 1px 0 var(--road-accent, var(--terracotta));
+  color: var(--road-accent, var(--terracotta-deep));
+  -webkit-text-stroke: 0;
 }
 
 .zigzag-meta-row {
@@ -2470,10 +2468,10 @@ body {
   align-items: center;
   gap: 0.45rem;
   padding-bottom: 0.85rem;
-  border-bottom: 1.5px dashed rgba(94, 78, 62, 0.28);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--chocolate-muted);
+  border-bottom: 1.5px dashed rgba(94, 78, 62, 0.38);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--chocolate-mid);
 }
 
 .zigzag-details {
@@ -2827,7 +2825,10 @@ body {
 }
 
 .spotlight-cert-stage {
+  width: 100%;
   flex: 1;
+  min-height: 205px;
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2835,12 +2836,13 @@ body {
   overflow: hidden;
   border: 1px solid rgba(139, 94, 60, 0.22);
   background: #fffdf9;
-  max-height: 240px;
+  max-height: 260px;
 }
 
 .spotlight-cert-img {
   width: 100%;
-  max-height: 236px;
+  height: 100%;
+  max-height: 256px;
   object-fit: contain;
   display: block;
 }
@@ -3079,8 +3081,23 @@ body {
 .cert-card-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+}
+
+.cert-verify-link {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--road-accent, #8c5c18);
+  text-decoration: none;
+}
+
+.cert-verify-link:hover {
+  text-decoration: underline;
 }
 
 .cert-card-empty {

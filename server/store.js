@@ -19,8 +19,9 @@ export async function ensureStore() {
   try {
     const raw = await readFile(DB_FILE, 'utf8');
     const existing = JSON.parse(raw);
+    const existingVer = Number(existing?.schemaVersion || 0);
 
-    if (existing?.schemaVersion !== INITIAL_DB.schemaVersion) {
+    if (existingVer < INITIAL_DB.schemaVersion) {
       const next = structuredClone(INITIAL_DB);
       if (Array.isArray(existing?.messages)) {
         next.messages = existing.messages;

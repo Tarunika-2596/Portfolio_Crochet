@@ -7,6 +7,7 @@ import type {
 } from '../types/portfolio';
 
 export interface PortfolioApiPayload {
+  schemaVersion?: number;
   profile: PortfolioProfile;
   doors: PortfolioDoorItem[];
   journeys: Record<DoorPageId, DoorJourneyConfig>;
@@ -63,19 +64,24 @@ export async function fetchPortfolio(): Promise<PortfolioApiPayload> {
   return parseJsonResponse<PortfolioApiPayload>(res);
 }
 
-export async function fetchJourneyRoom(
-  pageId: DoorPageId
-): Promise<DoorJourneyConfig> {
+export async function fetchJourneyRoom(pageId: DoorPageId): Promise<{
+  schemaVersion: number;
+  journey: DoorJourneyConfig;
+}> {
   const res = await fetch(`${API_BASE}/api/journeys/${pageId}`, {
     method: 'GET',
     cache: 'no-store',
   });
   const result = await parseJsonResponse<{
     ok: boolean;
+    schemaVersion?: number;
     pageId: DoorPageId;
     journey: DoorJourneyConfig;
   }>(res);
-  return result.journey;
+  return {
+    schemaVersion: result.schemaVersion ?? 0,
+    journey: result.journey,
+  };
 }
 
 export async function createJourneyStop(

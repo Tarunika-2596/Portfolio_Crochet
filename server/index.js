@@ -99,6 +99,7 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/portfolio') {
     const db = await readDb();
     sendJson(res, 200, {
+      schemaVersion: db.schemaVersion ?? 0,
       profile: db.profile,
       doors: db.doors,
       journeys: db.journeys,
@@ -152,7 +153,12 @@ async function handleApi(req, res, pathname) {
     const pageId = parts[3];
     if (parts.length === 4 && VALID_PAGE_IDS.has(pageId)) {
       const db = await readDb();
-      sendJson(res, 200, { ok: true, pageId, journey: db.journeys[pageId] });
+      sendJson(res, 200, {
+        ok: true,
+        schemaVersion: db.schemaVersion ?? 0,
+        pageId,
+        journey: db.journeys[pageId],
+      });
       return;
     }
   }

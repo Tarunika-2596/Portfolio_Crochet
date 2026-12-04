@@ -3,7 +3,7 @@
  * Doors: 01 Projects, 02 Achievements, 03 Internships, 04 Certifications.
  */
 export const INITIAL_DB = {
-  schemaVersion: 27,
+  schemaVersion: 29,
   profile: {
     name: 'Tarunika.B',
     stitchedName: 'TARUNIKA.B',
@@ -318,7 +318,7 @@ export const INITIAL_DB = {
           details:
             'Demonstrated mastery across joins, aggregations, window functions, subqueries, and relational query optimization.',
           tags: ['HackerRank', 'SQL', '2025'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/hackerrank-sql-combined.png',
         },
         {
           id: 'cert-dsa-cpp',
@@ -342,7 +342,7 @@ export const INITIAL_DB = {
           details:
             'Covered core Python, OOP, file handling, modules, scripting, and application foundations.',
           tags: ['Udemy', 'Python', '2025'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/python-masterclass.png',
         },
         {
           id: 'cert-complete-java',

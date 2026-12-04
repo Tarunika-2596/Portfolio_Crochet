@@ -11,7 +11,7 @@ import type {
 /**
  * Centralized portfolio data populated from Tarunika B's resume and portrait.
  */
-export const PORTFOLIO_SCHEMA_VERSION = 27;
+export const PORTFOLIO_SCHEMA_VERSION = 29;
 
 export const PORTFOLIO_DATA: PortfolioProfile = {
   name: 'Tarunika.B',
@@ -458,7 +458,7 @@ export const DOOR_JOURNEYS: Record<DoorPageId, DoorJourneyConfig> = {
         details:
           'Demonstrated mastery across joins, aggregations, window functions, subqueries, and relational query optimization.',
         tags: ['HackerRank', 'SQL', '2025'],
-        imageUrl: null,
+        imageUrl: '/images/certifications/hackerrank-sql-combined.png',
       },
       {
         id: 'cert-dsa-cpp',
@@ -482,7 +482,7 @@ export const DOOR_JOURNEYS: Record<DoorPageId, DoorJourneyConfig> = {
         details:
           'Covered core Python, OOP, file handling, modules, scripting, and application foundations.',
         tags: ['Udemy', 'Python', '2025'],
-        imageUrl: null,
+        imageUrl: '/images/certifications/python-masterclass.png',
       },
       {
         id: 'cert-complete-java',

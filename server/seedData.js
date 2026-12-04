@@ -3,7 +3,7 @@
  * Doors: 01 Projects, 02 Achievements, 03 Internships, 04 Certifications.
  */
 export const INITIAL_DB = {
-  schemaVersion: 22,
+  schemaVersion: 27,
   profile: {
     name: 'Tarunika.B',
     stitchedName: 'TARUNIKA.B',
@@ -236,6 +236,7 @@ export const INITIAL_DB = {
           details:
             'Developed an end-to-end Movie Booking System combining MongoDB, Express.js, React, Node.js, and Flowise workflows—supporting interactive seat & showtime booking flows backed by REST APIs and database persistence.',
           tags: ['MongoDB', 'Express.js', 'React', 'Node.js', 'Flowise'],
+          imageUrl: '/images/mern-internship-certificate.jpg',
         },
       ],
     },
@@ -293,7 +294,7 @@ export const INITIAL_DB = {
           details:
             'Covered REST APIs, React state & hooks, Node.js, Express routing/middleware, and MongoDB schema modeling.',
           tags: ['Udemy', 'MERN Stack', '2026'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/modern-mern-stack.png',
         },
         {
           id: 'cert-oracle-java',
@@ -305,7 +306,7 @@ export const INITIAL_DB = {
           details:
             'Validated object-oriented design, core Java APIs, collections, exception handling, and strong coding fundamentals.',
           tags: ['Oracle Badge', 'Java', '2025'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/oracle-java-badge.png',
         },
         {
           id: 'cert-hackerrank-sql',
@@ -329,7 +330,7 @@ export const INITIAL_DB = {
           details:
             'Studied recursion, arrays, linked lists, stacks, queues, trees, graphs, sorting, and dynamic programming.',
           tags: ['Udemy', 'DSA', 'C / C++'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/dsa-cpp-mastery.jpg',
         },
         {
           id: 'cert-python',
@@ -353,7 +354,7 @@ export const INITIAL_DB = {
           details:
             'Built hands-on OOP programs, multi-threading exercises, JDBC connectivity, and modular Java code.',
           tags: ['Udemy', 'Java', '2025'],
-          imageUrl: null,
+          imageUrl: '/images/certifications/complete-java-programming.jpg',
         },
       ],
     },

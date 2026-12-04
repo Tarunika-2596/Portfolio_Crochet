@@ -248,11 +248,20 @@ export const DoorSubPage: React.FC<DoorSubPageProps> = ({
                 {hasPhoto && stop.imageUrl && (
                   <div className="internship-photo-col">
                     <div className="internship-photo-frame">
-                      <img
-                        src={stop.imageUrl}
-                        alt={stop.title}
-                        className="internship-photo-img"
-                      />
+                      <button
+                        type="button"
+                        className="cert-photo-zoom-btn"
+                        onClick={() => setZoomedCertStop(stop)}
+                        title="View full photo"
+                      >
+                        <img
+                          src={stop.imageUrl}
+                          alt={stop.title}
+                          className={`internship-photo-img ${
+                            stop.id === 'intern-mern' ? 'is-certificate' : ''
+                          }`}
+                        />
+                      </button>
                     </div>
                   </div>
                 )}

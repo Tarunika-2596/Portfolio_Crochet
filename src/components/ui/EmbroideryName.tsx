@@ -54,7 +54,7 @@ export const EmbroideryName: React.FC<EmbroideryNameProps> = ({
           shadows
           dpr={[1, 2]}
           eventSource={typeof document !== 'undefined' ? document.body : undefined}
-          camera={{ fov: 26, near: 0.1, far: 40, position: [-2.2, 0.4, 7.4] }}
+          camera={{ fov: 26, near: 0.1, far: 120, position: [-2.2, 0.4, 7.4] }}
           gl={{
             alpha: true,
             antialias: true,

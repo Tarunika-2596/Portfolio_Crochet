@@ -46,7 +46,7 @@ export const HomeCraftScene3D: React.FC<{ reducedMotion: boolean }> = ({
         className="crochet-canvas"
         shadows
         dpr={[1, 2]}
-        camera={{ fov: 26, near: 0.1, far: 60, position: [0, -0.15, 20] }}
+        camera={{ fov: 26, near: 0.1, far: 120, position: [0, -0.15, 20] }}
         gl={{
           alpha: true,
           antialias: true,

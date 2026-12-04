@@ -133,14 +133,16 @@ export interface ContactDetailItem extends ConnectChannel {
   description: string;
 }
 
+export const CONTACT_EMAIL = 'tarunikabaktha@gmail.com';
+
 export const CONNECT_CHANNELS: ContactDetailItem[] = [
   {
     id: 'email',
     kicker: 'Direct Email',
     label: 'Email',
-    value: 'tarunika.b2024cse@sece.ac.in',
+    value: CONTACT_EMAIL,
     description: 'Reach out anytime for internships, hackathons, or software collaborations.',
-    href: 'mailto:tarunika.b2024cse@sece.ac.in',
+    href: `mailto:${CONTACT_EMAIL}`,
   },
   {
     id: 'phone',

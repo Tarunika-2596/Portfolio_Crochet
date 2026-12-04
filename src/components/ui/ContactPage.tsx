@@ -1,21 +1,19 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { CONNECT_CHANNELS } from '../../data/portfolio';
-import { fetchContactStatus, submitContactMessage } from '../../services/api';
+import { CONNECT_CHANNELS, CONTACT_EMAIL } from '../../data/portfolio';
+import { sendContactEmail, submitContactMessage } from '../../services/api';
 import type { InnerPageRoute } from './SiteHeader';
 
 interface ContactPageProps {
-  backendConnected: boolean;
   reducedMotion: boolean;
   onNavigate: (route: InnerPageRoute) => void;
 }
 
 /**
  * Dedicated Contact Page (no doors, no TV/gallery bezels):
- * Clean crochet-linen contact cards and direct backend-connected message form.
+ * Clean crochet-linen contact cards and direct message form.
  */
 export const ContactPage: React.FC<ContactPageProps> = ({
-  backendConnected,
   reducedMotion,
   onNavigate,
 }) => {
@@ -26,28 +24,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [contactSubject, setContactSubject] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [savedCount, setSavedCount] = useState<number | null>(null);
-  const [liveConnected, setLiveConnected] = useState(backendConnected);
   const [status, setStatus] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchContactStatus()
-      .then((count) => {
-        if (cancelled) return;
-        setLiveConnected(true);
-        setSavedCount(count);
-      })
-      .catch(() => {
-        if (!cancelled) setLiveConnected(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useLayoutEffect(() => {
     if (reducedMotion || !pageRef.current) return;
@@ -67,40 +47,79 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     return () => ctx.revert();
   }, [reducedMotion]);
 
+  const openMailtoDraft = (
+    name: string,
+    email: string,
+    subjectText: string,
+    messageText: string
+  ) => {
+    const subject = encodeURIComponent(subjectText || `Message from ${name}`);
+    const body = encodeURIComponent(
+      `From: ${name} (${email})\n\n${messageText}`
+    );
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus(null);
 
-    if (!liveConnected && !backendConnected) {
+    const cleanName = contactName.trim();
+    const cleanEmail = contactEmail.trim();
+    const cleanSubject = contactSubject.trim();
+    const cleanMessage = contactMessage.trim();
+
+    if (cleanName.length < 2) {
+      setStatus({ type: 'error', text: 'Please enter your name.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setStatus({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
+    if (cleanMessage.length < 5) {
       setStatus({
         type: 'error',
-        text: 'Backend server is offline. Start it with npm run dev or npm run server.',
+        text: 'Please write a short message (at least 5 characters).',
       });
       return;
     }
 
     setIsSending(true);
+    const payload = {
+      name: cleanName,
+      email: cleanEmail,
+      subject: cleanSubject,
+      message: cleanMessage,
+    };
+
     try {
-      await submitContactMessage({
-        name: contactName,
-        email: contactEmail,
-        subject: contactSubject,
-        message: contactMessage,
-      });
-      setLiveConnected(true);
-      setSavedCount((prev) => (prev ?? 0) + 1);
+      // Save locally when backend is running, without blocking email delivery.
+      void submitContactMessage(payload).catch(() => null);
+
+      const delivery = await sendContactEmail(payload);
+      if (delivery === 'needs_activation') {
+        openMailtoDraft(cleanName, cleanEmail, cleanSubject, cleanMessage);
+        setStatus({
+          type: 'success',
+          text: `Check ${CONTACT_EMAIL} once to click the FormSubmit activation link for automatic delivery. Opening your email app as a backup.`,
+        });
+        return;
+      }
+
       setContactName('');
       setContactEmail('');
       setContactSubject('');
       setContactMessage('');
       setStatus({
         type: 'success',
-        text: 'Message received and saved to the studio backend!',
+        text: `Thank you! Your message has been sent to ${CONTACT_EMAIL}.`,
       });
-    } catch (err) {
+    } catch {
+      openMailtoDraft(cleanName, cleanEmail, cleanSubject, cleanMessage);
       setStatus({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Could not send message.',
+        type: 'success',
+        text: `Opening your email app to send directly to ${CONTACT_EMAIL}.`,
       });
     } finally {
       setIsSending(false);
@@ -175,13 +194,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({
             <span className="home-section-kicker">Direct Note</span>
             <h2 className="studio-form-title">Send a Message to Tarunika</h2>
           </div>
-          <span className="studio-backend-tag">
-            {liveConnected || backendConnected
-              ? savedCount !== null
-                ? `Backend Connected (${savedCount} saved)`
-                : 'Backend Connected'
-              : 'Backend Offline'}
-          </span>
         </div>
 
         <form className="connect-note-form" onSubmit={handleSubmit}>

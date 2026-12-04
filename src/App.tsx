@@ -168,7 +168,6 @@ export const App: React.FC = () => {
     doors: PORTFOLIO_DOORS,
     journeys: DOOR_JOURNEYS,
   }));
-  const [backendConnected, setBackendConnected] = useState(false);
 
   const applyRoute = useCallback((nextRoute: PageRoute, pushHistory = true) => {
     setActivePage(nextRoute);
@@ -213,11 +212,8 @@ export const App: React.FC = () => {
                   : DOOR_JOURNEYS[activePage],
             },
           }));
-          setBackendConnected(true);
         })
-        .catch(() => {
-          if (!cancelled) setBackendConnected(false);
-        });
+        .catch(() => undefined);
     } else {
       fetchPortfolio()
         .then((data) => {
@@ -237,11 +233,8 @@ export const App: React.FC = () => {
                   journeys: DOOR_JOURNEYS,
                 }
           );
-          setBackendConnected(true);
         })
-        .catch(() => {
-          if (!cancelled) setBackendConnected(false);
-        });
+        .catch(() => undefined);
     }
 
     return () => {
@@ -328,7 +321,6 @@ export const App: React.FC = () => {
             />
           ) : activePage === 'contact' ? (
             <ContactPage
-              backendConnected={backendConnected}
               reducedMotion={reducedMotion}
               onNavigate={handleInnerNavigate}
             />

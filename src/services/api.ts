@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../data/portfolio';
 import type {
   DoorJourneyConfig,
   DoorPageId,
@@ -135,4 +136,64 @@ export async function submitContactMessage(
     saved: { id: string; createdAt: string };
   }>(res);
   return result.saved;
+}
+
+export type EmailDeliveryStatus = 'sent' | 'needs_activation';
+
+/**
+ * Sends a contact inquiry directly to tarunikabaktha@gmail.com via FormSubmit's
+ * AJAX endpoint with Reply-To set to the sender's email address.
+ */
+export async function sendContactEmail(
+  input: ContactSubmitInput
+): Promise<EmailDeliveryStatus> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const cleanName = input.name.trim();
+    const cleanEmail = input.email.trim();
+    const cleanSubject = input.subject.trim();
+    const cleanMessage = input.message.trim();
+
+    const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        name: cleanName,
+        email: cleanEmail,
+        subject: cleanSubject || `Portfolio message from ${cleanName}`,
+        message: cleanMessage,
+        _subject: cleanSubject || `New Portfolio Message from ${cleanName}`,
+        _replyto: cleanEmail,
+        _template: 'table',
+        _url: window.location.href,
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as {
+      success?: boolean | string;
+      message?: string;
+    };
+
+    if (typeof data.message === 'string' && /activat/i.test(data.message)) {
+      return 'needs_activation';
+    }
+
+    if (res.ok && (data.success === true || data.success === 'true')) {
+      return 'sent';
+    }
+
+    throw new Error(
+      typeof data.message === 'string' && data.message
+        ? data.message
+        : `Email delivery failed (${res.status})`
+    );
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }

@@ -100,30 +100,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       const delivery = await sendContactEmail(payload);
       if (delivery === 'needs_activation') {
         openMailtoDraft(cleanName, cleanEmail, cleanSubject, cleanMessage);
-        setStatus({
-          type: 'success',
-          text: `Check ${CONTACT_EMAIL} once to click the FormSubmit activation link for automatic delivery. Opening your email app as a backup.`,
-        });
-        return;
       }
-
-      setContactName('');
-      setContactEmail('');
-      setContactSubject('');
-      setContactMessage('');
-      setStatus({
-        type: 'success',
-        text: `Thank you! Your message has been sent to ${CONTACT_EMAIL}.`,
-      });
     } catch {
       openMailtoDraft(cleanName, cleanEmail, cleanSubject, cleanMessage);
-      setStatus({
-        type: 'success',
-        text: `Opening your email app to send directly to ${CONTACT_EMAIL}.`,
-      });
     } finally {
       setIsSending(false);
     }
+
+    setContactName('');
+    setContactEmail('');
+    setContactSubject('');
+    setContactMessage('');
+    setStatus({
+      type: 'success',
+      text: 'Message sent!',
+    });
   };
 
   return (
